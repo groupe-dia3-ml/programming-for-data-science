@@ -35,9 +35,9 @@ The objective is to apply the complete **Knowledge Discovery in Databases (KDD)*
 | **Maxime Laurent** | [@maximelrnt](https://github.com/maximelrnt) | EDA, data cleaning, country normalization, and deliverable coordination |
 | **Louis Le Forestier** | [@louislefo](https://github.com/louislefo) | Repository architecture, Query 4 (Spatial Clustering with `GeoPandas` / `OPTICS` / `K-Means`), and Dash dashboard |
 | **Baptiste Noailhac** | [@BaptisteNoai](https://github.com/BaptisteNoai) | Query 1 (Grouping & fatality rates) and Query 2 (Frequent Pattern Mining with `mlxtend` / `Apriori`) |
-| **Romain Thepaut** | [@RomThpt](https://github.com/RomThpt) | Query 3 (Temporal seasonality & `Prophet` forecasting), External Bonus Dataset, and Beamer slides |
-| **Fabien Ramel** | [@Fevoxs](https://github.com/Fevoxs) | Data analysis support, verification, and 10-minute group oral defense (`fabien.ramel@edu.devinci.fr`) |
-| **Rayan Iguercha** | [@diguercha-ops](https://github.com/diguercha-ops) | Data analysis support, verification, and 10-minute group oral defense (`rayan.iguercha@edu.devinci.fr`) |
+| **Romain Thepaut** | [@RomThpt](https://github.com/RomThpt) | Query 3 (Temporal seasonality & `Prophet` forecasting), External Bonus Dataset, and presentation slides |
+| **Fabien Ramel** | [@Fevoxs](https://github.com/Fevoxs) | Data analysis support, verification, and group oral defense (`fabien.ramel@edu.devinci.fr`) |
+| **Rayan Iguercha** | [@diguercha-ops](https://github.com/diguercha-ops) | Data analysis support, verification, and group oral defense (`rayan.iguercha@edu.devinci.fr`) |
 
 ---
 
@@ -96,15 +96,16 @@ programming-for-data-science/
 │   │   ├── indicators.py
 │   │   └── dashboard.py
 │   └── slides/
-│       ├── README.md                       # 10-minute group oral defense structure
-│       ├── slides.tex                      # Editable Beamer presentation source
+│       ├── README.md                       # Five-minute presentation guide
+│       ├── slides.html                     # Editable presentation source
+│       ├── build_slides.py                # PDF export
 │       └── assets/                         # Cover image and vector coastal map
 │
 └── rendu/                                  # Final DVLC submission deliverables
     ├── README.md                           # Naming conventions & pre-submission checklist
     ├── notebook.ipynb                      # 100% self-contained master deliverable notebook (all functions + __main__, executed)
     ├── dashboard.html                      # Standalone offline HTML proof of the Plotly Dash dashboard
-    └── slides.pdf                          # 6-slide presentation exported to PDF
+    └── slides.pdf                          # Eight-slide presentation exported to PDF
 ```
 
 ---
