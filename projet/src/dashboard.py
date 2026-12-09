@@ -144,7 +144,7 @@ def paper_figure(fig, figure_key=None):
             shade = BLUE if index == 0 else RUST
         elif figure_key == "fig_dual_axis":
             shade = BLUE if index == 0 else TEAL
-        if trace.type in ("bar", "scattergeo"):
+        if trace.type in ("bar", "scattergeo") and figure_key != "filtered_map":
             trace.marker.color = shade
         elif trace.type in ("scatter", "scattergl"):
             if figure_key != "fig_rules":
@@ -251,6 +251,11 @@ def create_dash_app(figures_dict=None, kpis=None, clean_sharks=None, geo_df=None
     ], className="paper")
 
     if clean_sharks is not None:
+        cluster_colors = {
+            trace.name: PALETTE[index % len(PALETTE)]
+            for index, trace in enumerate(figures_dict.get("fig_map", go.Figure()).data)
+        }
+
         @app.callback(
             Output("live-countries-graph", "figure"), Output("live-spatial-map", "figure"),
             Input("year-range-slider", "value"), Input("country-filter", "value"),
@@ -299,12 +304,13 @@ def create_dash_app(figures_dict=None, kpis=None, clean_sharks=None, geo_df=None
                     map_fig = px.scatter_geo(
                         points, lat="latitude", lon="longitude", size="Reports", size_max=20,
                         color="Cluster_Name", hover_name="Area_clean",
-                        color_discrete_sequence=PALETTE, projection="natural earth",
+                        color_discrete_map=cluster_colors, projection="natural earth",
                     )
                     map_fig.update_traces(marker_opacity=0.72)
                     map_fig.update_geos(showland=True, landcolor="#f1f1f1",
                                         showcoastlines=True, coastlinecolor="#bbbbbb")
-            return paper_figure(countries_fig), paper_figure(map_fig)
+            map_key = "filtered_map" if geo_df is not None else "fig_map"
+            return paper_figure(countries_fig), paper_figure(map_fig, map_key)
 
     return app
 

@@ -28,13 +28,13 @@ class DashboardTests(unittest.TestCase):
     def test_filtered_map_keeps_cluster_colors(self):
         reports = pd.DataFrame({
             "Year": [2010, 2010],
-            "Country_clean": ["Fiji", "Fiji"],
+            "Country_clean": ["Fiji", "Tonga"],
             "Activity_group": ["Surfing", "Surfing"],
             "Fatal_clean": ["Y", "N"],
         })
         locations = pd.DataFrame({
             "Year": [2010, 2010],
-            "Country_clean": ["Fiji", "Fiji"],
+            "Country_clean": ["Fiji", "Tonga"],
             "Area_clean": ["East", "West"],
             "latitude": [0.0, 0.0],
             "longitude": [179.0, -179.0],
@@ -52,7 +52,12 @@ class DashboardTests(unittest.TestCase):
         _, filtered_map = callback.__wrapped__([2010, 2010], [], [])
         self.assertEqual({trace.name for trace in filtered_map.data},
                          {"Pacific", "Dateline"})
-        self.assertEqual(len({trace.marker.color for trace in filtered_map.data}), 2)
+        colors = {trace.name: trace.marker.color for trace in filtered_map.data}
+        initial_map = paper_figure(original_map, "fig_map")
+        self.assertEqual(colors,
+                         {trace.name: trace.marker.color for trace in initial_map.data})
+        _, tongan_map = callback.__wrapped__([2010, 2010], ["Tonga"], [])
+        self.assertEqual(tongan_map.data[0].marker.color, colors["Dateline"])
 
 
 if __name__ == "__main__":
