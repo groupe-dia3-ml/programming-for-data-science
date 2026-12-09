@@ -95,4 +95,5 @@ Every dropped column or filter must be justified in a Markdown cell:
   - Project title and both dataset titles (`Global Shark Attack (GSAF)` + `World Bank International Tourism (ST.INT.ARVL)`).
   - Full names of all 6 team members (`Maxime Laurent`, `Louis Le Forestier`, `Baptiste Noailhac`, `Romain Thepaut`, `Fabien Ramel`, `Rayan Iguercha`).
 - **Layout:** A single report-style page with eight numbered figures covering the four queries and tourism bonus. The year, country, and activity filters update the country and coastal figures in the live Dash view.
+- **Header:** The fatality percentage uses only reports with a known fatal or nonfatal outcome, like Query 1.
 - **Static Proof Export:** `export_dashboard_html()` saves `rendu/dashboard.html` with eight figures spanning all four queries and the tourism bonus (`-2 pts` penalty protection).
