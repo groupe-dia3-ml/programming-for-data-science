@@ -2,6 +2,8 @@
 
 Datasets are **not committed to Git** (they are ignored via `.gitignore`). Every team member can either download them manually into `projet/data/` OR simply run any notebook: `load_shark_data()` and `load_tourism_data()` use cross-platform `pathlib.Path` and **automatically download both CSVs in pure Python** (Windows, macOS, Linux, no Kaggle login required) whenever local files are not found.
 
+The automatic shark-data fallback uses a [fixed GitHub snapshot](https://github.com/SmilodonCub/DATA607/blob/1585bca84188c102760741f96af742e4240ad27b/attacks.csv) rather than the live Kaggle download. The executed notebook used a 25,723-row GSAF CSV. Check the input snapshot before comparing regenerated figures with the saved outputs; the World Bank endpoint can also revise historical values.
+
 ---
 
 ## 1. Expected Local Folder Layout

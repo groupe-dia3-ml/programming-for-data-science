@@ -58,8 +58,8 @@ pip install -r requirements.txt
 | Category | Packages | Usage in Project |
 | --- | --- | --- |
 | Data Manipulation | `pandas`, `numpy`, `scipy`, `openpyxl`, `xlrd` | Loading CSV/Excel datasets, cleaning, merging, correlations |
-| Visualization & Dashboard | `plotly`, `dash`, `dash-bootstrap-components`, `matplotlib` | Interactive figures and Dash web application |
-| Frequent Pattern Mining | `mlxtend`, `prefixspan` | Query 2 — `apriori` and `association_rules` |
+| Visualization & Dashboard | `plotly`, `dash`, `matplotlib` | Interactive figures and Dash web application |
+| Frequent Pattern Mining | `mlxtend` | Query 2 — `apriori` and `association_rules` |
 | Temporal Modeling | `prophet` | Query 3 — Multi-year shark attack forecasting |
 | Spatial Modeling | `geopandas`, `shapely`, `scikit-learn` | Query 4 — GeoDataFrames, spatial joins, `OPTICS` and `KMeans` |
 | Notebooks & HTTP | `jupyter`, `ipykernel`, `nbformat`, `requests` | Running `.ipynb` notebooks and World Bank CSV download / geocoding |

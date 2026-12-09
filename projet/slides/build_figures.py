@@ -82,11 +82,16 @@ def draw_rules(rules):
     trace = rules["data"][0]
     support = values(trace["x"]) * 100
     confidence = values(trace["y"]) * 100
+    index = next(i for i, pair in enumerate(trace["customdata"])
+                 if pair == ["Country_clean_Other_Country, Type_Unprovoked", "Fatal_clean_Y"])
+    highlighted = (support[index], confidence[index])
+    lift = values(trace["marker"]["color"])[index]
     fig, ax = plt.subplots(figsize=(7.1, 3.65))
     ax.scatter(support, confidence, s=6, c=BLUE, alpha=0.24, linewidths=0)
-    ax.scatter([4.567], [33.766], s=85, facecolors="none", edgecolors=RUST,
+    ax.scatter([highlighted[0]], [highlighted[1]], s=85,
+               facecolors="none", edgecolors=RUST,
                linewidths=1.3, zorder=3)
-    ax.annotate("lift 2.96", (4.567, 33.766), xytext=(6, 48),
+    ax.annotate(f"lift {lift:.2f}", highlighted, xytext=(6, 48),
                 arrowprops=dict(arrowstyle="-", color=RUST, lw=0.8), fontsize=11)
     ax.set_xscale("log")
     ax.set_xticks([3, 5, 10, 20, 50], ["3", "5", "10", "20", "50"])
@@ -187,7 +192,7 @@ def draw_activity_outcomes(activities):
     ax.set_yticks(positions, [f"{name} (n={counts[name]:,})" for name in labels])
     ax.invert_yaxis()
     ax.set_xlim(0, 27)
-    simple_axis(ax, "Recorded-fatal share of reports (%)")
+    simple_axis(ax, "Fatality among known outcomes (%)")
     save("activity_outcomes.png", fig)
 
 

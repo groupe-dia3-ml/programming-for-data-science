@@ -19,6 +19,12 @@ from scipy.stats import pearsonr, spearmanr
 # Query 1: Grouping & Aggregation [1 point] — Owner: Baptiste Noailhac
 # ==============================================================================
 
+def _known_outcome_rate(fatal_counts, nonfatal_counts):
+    """Percent fatal among reports with a known Y/N outcome."""
+    known_counts = fatal_counts + nonfatal_counts
+    return (fatal_counts / known_counts.replace(0, np.nan) * 100).round(2)
+
+
 # Function for computing grouping indicators (top countries, activities, species, fatality rates)
 # Input: shark_df (pd.DataFrame) cleaned shark data, top_n (int) number of top countries
 # Output: dictionary with summary DataFrames and interactive Plotly bar charts
@@ -29,29 +35,31 @@ def query_grouping_analysis(shark_df, top_n=10):
         Fatal_Attacks=("Fatal_clean", lambda s: (s == "Y").sum()),
         Non_Fatal_Attacks=("Fatal_clean", lambda s: (s == "N").sum()),
     ).reset_index()
-    country_stats["Fatality_Rate_Pct"] = (
-        (country_stats["Fatal_Attacks"] / country_stats["Total_Attacks"]) * 100
-    ).round(2)
+    country_stats["Fatality_Rate_Pct"] = _known_outcome_rate(
+        country_stats["Fatal_Attacks"], country_stats["Non_Fatal_Attacks"]
+    )
     top_countries = country_stats.sort_values(by="Total_Attacks", ascending=False).head(top_n).reset_index(drop=True)
 
     # 2. Activity-level aggregation
     activity_stats = shark_df.groupby("Activity_group").agg(
         Total_Attacks=("Case Number", "count"),
         Fatal_Attacks=("Fatal_clean", lambda s: (s == "Y").sum()),
+        Non_Fatal_Attacks=("Fatal_clean", lambda s: (s == "N").sum()),
     ).reset_index()
-    activity_stats["Fatality_Rate_Pct"] = (
-        (activity_stats["Fatal_Attacks"] / activity_stats["Total_Attacks"]) * 100
-    ).round(2)
+    activity_stats["Fatality_Rate_Pct"] = _known_outcome_rate(
+        activity_stats["Fatal_Attacks"], activity_stats["Non_Fatal_Attacks"]
+    )
     activity_stats = activity_stats.sort_values(by="Total_Attacks", ascending=False).reset_index(drop=True)
 
     # 3. Species-level aggregation (focusing on identified species for fatality comparison)
     species_stats = shark_df.groupby("Species_group").agg(
         Total_Attacks=("Case Number", "count"),
         Fatal_Attacks=("Fatal_clean", lambda s: (s == "Y").sum()),
+        Non_Fatal_Attacks=("Fatal_clean", lambda s: (s == "N").sum()),
     ).reset_index()
-    species_stats["Fatality_Rate_Pct"] = (
-        (species_stats["Fatal_Attacks"] / species_stats["Total_Attacks"]) * 100
-    ).round(2)
+    species_stats["Fatality_Rate_Pct"] = _known_outcome_rate(
+        species_stats["Fatal_Attacks"], species_stats["Non_Fatal_Attacks"]
+    )
     species_stats = species_stats.sort_values(by="Total_Attacks", ascending=False).reset_index(drop=True)
     species_identified = species_stats[species_stats["Species_group"] != "Unidentified"].copy()
 
@@ -538,6 +546,16 @@ def label_spatial_cluster(cluster_subset):
     return f"Australia & South-West Pacific ({top_str})"
 
 
+def unit_sphere_coordinates(latitude_longitude):
+    """Convert latitude/longitude degrees to 3D points for global K-Means."""
+    latitude, longitude = np.radians(latitude_longitude).T
+    return np.column_stack((
+        np.cos(latitude) * np.cos(longitude),
+        np.cos(latitude) * np.sin(longitude),
+        np.sin(latitude),
+    ))
+
+
 # Function for running GeoPandas spatial join and K-Means / OPTICS spatial clustering (Lab 8 pattern)
 # Input: shark_df (pd.DataFrame), geo_df (pd.DataFrame), shp_path (str or None), n_clusters (int)
 # Output: dictionary with clustered GeoDataFrame, K-Means & OPTICS summaries, and Plotly world maps
@@ -572,12 +590,14 @@ def query_spatial_clustering(shark_df, geo_df, shp_path=None, n_clusters=6):
         if "shp_admin" in gdf.columns:
             sjoin_matched = int(gdf["shp_admin"].notna().sum())
 
-    coords = gdf[["latitude", "longitude"]].values
+    coords = gdf[["latitude", "longitude"]].to_numpy()
+    spherical_coords = unit_sphere_coordinates(coords)
+    angular_coords = np.radians(coords)
 
     # 3. K-Means spatial clustering with dynamic centroid-based cluster labeling
     cluster_count = min(n_clusters, len(np.unique(coords, axis=0)))
     kmeans = KMeans(n_clusters=cluster_count, random_state=42, n_init=10)
-    gdf["kmeans_cluster"] = kmeans.fit_predict(coords)
+    gdf["kmeans_cluster"] = kmeans.fit_predict(spherical_coords)
 
     dynamic_labels = {}
     for cid in sorted(gdf["kmeans_cluster"].unique()):
@@ -586,8 +606,9 @@ def query_spatial_clustering(shark_df, geo_df, shp_path=None, n_clusters=6):
     gdf["Cluster_Name"] = gdf["kmeans_cluster"].map(dynamic_labels)
 
     # 4. OPTICS density-based spatial clustering (Lab 8 comparison)
-    optics = OPTICS(min_samples=min(25, area_count), xi=0.05, min_cluster_size=0.04)
-    gdf["optics_cluster"] = optics.fit_predict(coords)
+    optics = OPTICS(min_samples=min(25, area_count), xi=0.05,
+                    min_cluster_size=0.04, metric="haversine")
+    gdf["optics_cluster"] = optics.fit_predict(angular_coords)
     gdf["OPTICS_Label"] = gdf["optics_cluster"].apply(
         lambda c: "Noise / Isolated Coast (-1)" if c == -1 else f"Dense Hotspot #{c}"
     )
@@ -596,13 +617,14 @@ def query_spatial_clustering(shark_df, geo_df, shp_path=None, n_clusters=6):
     cluster_summary = gdf.groupby("Cluster_Name").agg(
         Total_Incidents=("Case Number", "count"),
         Fatal_Count=("Fatal_clean", lambda s: (s == "Y").sum()),
+        Non_Fatal_Count=("Fatal_clean", lambda s: (s == "N").sum()),
         Mean_Lat=("latitude", "mean"),
         Mean_Lon=("longitude", "mean"),
         Dominant_Activity=("Activity_group", lambda s: s.mode().iloc[0] if len(s.mode()) > 0 else "Unknown"),
     ).reset_index()
-    cluster_summary["Fatality_Rate_Pct"] = (
-        (cluster_summary["Fatal_Count"] / cluster_summary["Total_Incidents"]) * 100
-    ).round(2)
+    cluster_summary["Fatality_Rate_Pct"] = _known_outcome_rate(
+        cluster_summary["Fatal_Count"], cluster_summary["Non_Fatal_Count"]
+    )
     cluster_summary["Mean_Lat"] = cluster_summary["Mean_Lat"].round(2)
     cluster_summary["Mean_Lon"] = cluster_summary["Mean_Lon"].round(2)
     cluster_summary = cluster_summary.sort_values(by="Total_Incidents", ascending=False).reset_index(drop=True)
@@ -617,9 +639,12 @@ def query_spatial_clustering(shark_df, geo_df, shp_path=None, n_clusters=6):
     point_agg = gdf.groupby(["Country_clean", "Area_clean", "latitude", "longitude", "Cluster_Name"]).agg(
         Incidents=("Case Number", "count"),
         Fatal_Count=("Fatal_clean", lambda s: (s == "Y").sum()),
+        Non_Fatal_Count=("Fatal_clean", lambda s: (s == "N").sum()),
         Top_Activity=("Activity_group", lambda s: s.mode().iloc[0] if len(s.mode()) > 0 else "Unknown"),
     ).reset_index()
-    point_agg["Fatality_Rate_Pct"] = ((point_agg["Fatal_Count"] / point_agg["Incidents"]) * 100).round(2)
+    point_agg["Fatality_Rate_Pct"] = _known_outcome_rate(
+        point_agg["Fatal_Count"], point_agg["Non_Fatal_Count"]
+    )
 
     fig_map = px.scatter_geo(
         point_agg,
