@@ -97,10 +97,11 @@ h2 { margin: 0 0 8px; font-size: 27px; }
 def compute_dashboard_kpis(clean_sharks, bonus_results):
     total = int(len(clean_sharks))
     fatal = int((clean_sharks["Fatal_clean"] == "Y").sum())
+    known = int(clean_sharks["Fatal_clean"].isin(("Y", "N")).sum())
     return {
         "total_incidents": f"{total:,}",
         "year_window": f"{int(clean_sharks['Year'].min())}–{int(clean_sharks['Year'].max())}",
-        "fatality_rate": f"{fatal / total * 100:.1f}%" if total else "0%",
+        "fatality_rate": f"{fatal / known * 100:.1f}%" if known else "—",
     }
 
 
@@ -125,6 +126,16 @@ def paper_figure(fig, figure_key=None):
             if rates is not None else "%{y}: %{x} reports<extra></extra>",
         ))
         result.update_layout(yaxis=dict(autorange="reversed"))
+    if figure_key == "fig_activities":
+        for trace in result.data:
+            rates = trace.marker.color
+            if isinstance(rates, dict) and "bdata" in rates:
+                rates = np.frombuffer(base64.b64decode(rates["bdata"]), dtype=rates["dtype"])
+            trace.customdata = list(rates)
+            trace.hovertemplate = (
+                "Activity: %{x}<br>Reports: %{y}<br>"
+                "Fatal among known outcomes: %{customdata:.1f}%<extra></extra>"
+            )
     for index, trace in enumerate(result.data):
         shade = PALETTE[index % len(PALETTE)]
         if figure_key == "fig_activities":
@@ -228,7 +239,7 @@ def create_dash_app(figures_dict=None, kpis=None, clean_sharks=None, geo_df=None
         html.Div([
             html.Span([html.Strong(kpis["total_incidents"]), "reported incidents"]),
             html.Span([html.Strong(kpis["year_window"]), "analysis window"]),
-            html.Span([html.Strong(kpis["fatality_rate"]), "recorded as fatal"]),
+            html.Span([html.Strong(kpis["fatality_rate"]), "fatal among known outcomes"]),
         ], className="summary"),
         controls,
         html.Main(sections),
@@ -244,6 +255,7 @@ def create_dash_app(figures_dict=None, kpis=None, clean_sharks=None, geo_df=None
             Output("live-countries-graph", "figure"), Output("live-spatial-map", "figure"),
             Input("year-range-slider", "value"), Input("country-filter", "value"),
             Input("activity-filter", "value"),
+            prevent_initial_call=True,
         )
         # Function for updating the two figures affected by the dashboard filters
         # Input: year range, selected countries, selected activities
@@ -281,13 +293,15 @@ def create_dash_app(figures_dict=None, kpis=None, clean_sharks=None, geo_df=None
                     map_fig.add_annotation(text="No geocoded incidents match the filters", showarrow=False)
                 else:
                     points = geo_filtered.groupby(
-                        ["Country_clean", "Area_clean", "latitude", "longitude"], dropna=False
+                        ["Country_clean", "Area_clean", "latitude", "longitude", "Cluster_Name"],
+                        dropna=False,
                     ).size().reset_index(name="Reports")
                     map_fig = px.scatter_geo(
                         points, lat="latitude", lon="longitude", size="Reports", size_max=20,
-                        hover_name="Area_clean", projection="natural earth",
+                        color="Cluster_Name", hover_name="Area_clean",
+                        color_discrete_sequence=PALETTE, projection="natural earth",
                     )
-                    map_fig.update_traces(marker_color=TEAL, marker_opacity=0.72)
+                    map_fig.update_traces(marker_opacity=0.72)
                     map_fig.update_geos(showland=True, landcolor="#f1f1f1",
                                         showcoastlines=True, coastlinecolor="#bbbbbb")
             return paper_figure(countries_fig), paper_figure(map_fig)
@@ -343,7 +357,7 @@ def export_dashboard_html(figures_dict, kpis, output_path):
     summary = (
         f'<div class="summary"><span><strong>{escape_html(str(kpis["total_incidents"]))}</strong> reported incidents</span>'
         f'<span><strong>{escape_html(str(kpis["year_window"]))}</strong> analysis window</span>'
-        f'<span><strong>{escape_html(str(kpis["fatality_rate"]))}</strong> recorded as fatal</span></div>'
+        f'<span><strong>{escape_html(str(kpis["fatality_rate"]))}</strong> fatal among known outcomes</span></div>'
     )
     document = f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
