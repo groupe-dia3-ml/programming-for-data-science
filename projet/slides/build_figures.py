@@ -1,4 +1,4 @@
-"""Draw monochrome presentation figures from the executed notebook output."""
+"""Draw presentation figures from the executed notebook output."""
 
 import base64
 import json
@@ -16,7 +16,9 @@ KEYS = [
     "countries", "activities", "species", "sensitivity", "rules", "seasonality",
     "forecast", "components", "map", "optics", "comparison", "dual_axis",
 ]
-DARK, MID, LIGHT = "#222222", "#777777", "#d2d2d2"
+DARK = "#222222"
+BLUE, RUST, TEAL = "#315b8a", "#b45843", "#2f7c74"
+PALETTE = (BLUE, RUST, TEAL, "#7a5a91", "#ad8336", "#5c8651")
 plt.rcParams.update({
     "font.family": "STIX Two Text", "font.size": 12,
     "axes.edgecolor": DARK, "axes.labelcolor": DARK,
@@ -48,11 +50,11 @@ def simple_axis(ax, xlabel=None):
         ax.set_xlabel(xlabel)
 
 
-def horizontal_bars(labels, counts, name, xlabel, limit=5, decimals=0):
+def horizontal_bars(labels, counts, name, xlabel, limit=5, decimals=0, color=BLUE):
     labels, counts = list(labels)[:limit], list(counts)[:limit]
     fig, ax = plt.subplots(figsize=(7.1, 3.65))
     y = np.arange(len(labels))
-    ax.barh(y, counts, color=DARK, height=0.57)
+    ax.barh(y, counts, color=color, height=0.57)
     ax.set_yticks(y, labels)
     ax.invert_yaxis()
     ax.set_xlim(0, max(counts) * 1.16)
@@ -68,7 +70,7 @@ def draw_annual(forecast):
     years = np.array([int(str(date)[:4]) for date in trace["x"]])
     counts = values(trace["y"])
     fig, ax = plt.subplots(figsize=(7.1, 3.65))
-    ax.plot(years, counts, color=DARK, linewidth=1.5)
+    ax.plot(years, counts, color=BLUE, linewidth=1.7)
     ax.set(xlim=(1960, 2017), ylim=(0, max(counts) * 1.08),
            xlabel="Year", ylabel="Reported incidents")
     ax.grid(axis="y", color="#e0e0e0", linewidth=0.6)
@@ -81,11 +83,11 @@ def draw_rules(rules):
     support = values(trace["x"]) * 100
     confidence = values(trace["y"]) * 100
     fig, ax = plt.subplots(figsize=(7.1, 3.65))
-    ax.scatter(support, confidence, s=6, c=MID, alpha=0.26, linewidths=0)
-    ax.scatter([4.567], [33.766], s=85, facecolors="none", edgecolors=DARK,
+    ax.scatter(support, confidence, s=6, c=BLUE, alpha=0.24, linewidths=0)
+    ax.scatter([4.567], [33.766], s=85, facecolors="none", edgecolors=RUST,
                linewidths=1.3, zorder=3)
     ax.annotate("lift 2.96", (4.567, 33.766), xytext=(6, 48),
-                arrowprops=dict(arrowstyle="-", color=DARK, lw=0.8), fontsize=11)
+                arrowprops=dict(arrowstyle="-", color=RUST, lw=0.8), fontsize=11)
     ax.set_xscale("log")
     ax.set_xticks([3, 5, 10, 20, 50], ["3", "5", "10", "20", "50"])
     ax.set(xlim=(3, 55), ylim=(0, 102), xlabel="Support (%)", ylabel="Confidence (%)")
@@ -96,7 +98,7 @@ def draw_rules(rules):
 def draw_seasonality(seasonality):
     fig, ax = plt.subplots(figsize=(7.1, 3.65))
     for i, trace in enumerate(seasonality["data"]):
-        ax.plot(range(1, 13), values(trace["y"]), color=DARK if i == 0 else MID,
+        ax.plot(range(1, 13), values(trace["y"]), color=BLUE if i == 0 else RUST,
                 linestyle="-" if i == 0 else "--", linewidth=2,
                 label="United States" if i == 0 else "Australia + South Africa")
     ax.set_xticks([1, 3, 5, 7, 9, 11], ["Jan", "Mar", "May", "Jul", "Sep", "Nov"])
@@ -113,12 +115,13 @@ def draw_forecast(forecast):
     recent = observed_years >= 1995
     future = forecast_years >= 2018
     fig, ax = plt.subplots(figsize=(7.1, 3.65))
-    ax.plot(observed_years[recent], values(observed["y"])[recent], color=DARK,
+    ax.plot(observed_years[recent], values(observed["y"])[recent], color=BLUE,
             linewidth=1.3, label="Observed")
-    ax.plot(forecast_years[future], values(prediction["y"])[future], color=DARK,
+    ax.plot(forecast_years[future], values(prediction["y"])[future], color=RUST,
             linestyle="--", linewidth=2, label="Forecast")
     ax.fill_between(forecast_years[future], values(lower["y"])[future],
-                    values(upper["y"])[future], color=LIGHT, label="95% interval")
+                    values(upper["y"])[future], color=RUST, alpha=0.16,
+                    label="95% interval")
     ax.set(xlim=(1995, 2022), ylim=(0, 190), xlabel="Year", ylabel="Annual reports")
     ax.grid(axis="y", color="#e0e0e0", linewidth=0.6)
     ax.legend(frameon=False, loc="upper left", ncol=3, fontsize=10)
@@ -145,11 +148,10 @@ def draw_map(map_figure):
     fig, ax = plt.subplots(figsize=(8.6, 3.9))
     topology = json.loads((ROOT / "projet/src/assets/world_110m.json").read_text())
     coastline(topology, ax)
-    shades = ("#222222", "#555555", "#888888", "#444444", "#aaaaaa", "#666666")
     for i, trace in enumerate(map_figure["data"]):
         lon, lat = values(trace["lon"]), values(trace["lat"])
         size = np.sqrt(np.maximum(values(trace["marker"]["size"]), 1)) * 9 + 6
-        ax.scatter(lon, lat, s=size, color=shades[i], alpha=0.72,
+        ax.scatter(lon, lat, s=size, color=PALETTE[i % len(PALETTE)], alpha=0.78,
                    edgecolors="white", linewidths=0.35)
     ax.set(xlim=(-180, 180), ylim=(-60, 75))
     ax.set_xticks([])
@@ -164,7 +166,8 @@ def draw_tourism(comparison):
     rates = dict(zip(trace["x"], values(trace["y"])))
     labels = ["New Caledonia", "Australia", "South Africa", "United States"]
     horizontal_bars(labels, [rates[label] for label in labels], "tourism_rates.png",
-                    "Reports per 1 million international arrivals", limit=4, decimals=2)
+                    "Reports per 1 million international arrivals", limit=4,
+                    decimals=2, color=TEAL)
 
 
 def main():
@@ -183,7 +186,7 @@ def main():
                     "country_counts.png", "Reported incidents")
     horizontal_bars(figures["activities"]["data"][0]["x"],
                     values(figures["activities"]["data"][0]["y"]),
-                    "activity_counts.png", "Reported incidents")
+                    "activity_counts.png", "Reported incidents", color=TEAL)
     draw_rules(figures["rules"])
     draw_seasonality(figures["seasonality"])
     draw_forecast(figures["forecast"])

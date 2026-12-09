@@ -14,6 +14,8 @@ import requests
 
 
 PROJECT_TITLE = "Reported Shark Incidents"
+BLUE, RUST, TEAL = "#315b8a", "#b45843", "#2f7c74"
+PALETTE = (BLUE, RUST, TEAL, "#7a5a91", "#ad8336", "#5c8651")
 DATASET_NAMES = (
     "Global Shark Attack File (GSAF) · "
     "World Bank International Tourism Arrivals (ST.INT.ARVL)"
@@ -48,13 +50,16 @@ PAPER_CSS = """
 * { box-sizing: border-box; }
 body { margin: 0; background: #fff; color: #222; font-family: 'STIX Two Text', 'Times New Roman', serif; }
 .paper { max-width: 1120px; margin: 28px auto; padding: 48px 68px 64px; background: #fff; }
-.eyebrow { margin: 0 0 15px; color: #444; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.eyebrow { margin: 0 0 22px; color: #444; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
 h1, h2 { font-family: inherit; font-weight: 400; }
-h1 { margin: 0 0 12px; font-size: 42px; letter-spacing: -.025em; }
+h1 { margin: 0 0 14px; font-size: 42px; letter-spacing: -.025em; }
 h2 { margin: 0 0 8px; font-size: 27px; }
-.subtitle { margin: 0 0 22px; color: #555; font-size: 16px; line-height: 1.5; }
-.metadata, .authors { margin: 5px 0; color: #555; font-size: 12px; line-height: 1.55; }
-.paper-header { padding-bottom: 27px; border-bottom: 1px solid #999; }
+.authors { margin: 0 auto 5px; max-width: 760px; font-size: 14px; line-height: 1.5; }
+.affiliation { margin: 0; color: #555; font-size: 12px; }
+.abstract { margin: 29px auto 0; max-width: 760px; border-top: 1px solid #bbb; padding-top: 16px; text-align: left; font-size: 14px; line-height: 1.5; }
+.abstract strong { font-weight: 700; }
+.metadata { margin: 9px auto 0; max-width: 760px; color: #555; text-align: left; font-size: 12px; line-height: 1.5; }
+.paper-header { border-top: 2px solid #222; padding: 22px 0 28px; border-bottom: 1px solid #999; text-align: center; }
 .summary { display: flex; gap: 42px; margin: 24px 0 30px; color: #222; font-size: 14px; }
 .summary strong { font-family: inherit; font-size: 22px; font-weight: 400; margin-right: 7px; }
 .controls { padding: 22px 0 28px; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; }
@@ -116,15 +121,20 @@ def paper_figure(fig, figure_key=None):
             rates = np.frombuffer(base64.b64decode(rates["bdata"]), dtype=rates["dtype"])
         labels = list(source.y)[:5]
         result = go.Figure(go.Bar(
-            x=list(values)[:5], y=labels, orientation="h", marker_color="#333333",
+            x=list(values)[:5], y=labels, orientation="h", marker_color=BLUE,
             customdata=list(rates)[:5] if rates is not None else None,
             hovertemplate="%{y}: %{x} reports<br>Fatal: %{customdata:.1f}%<extra></extra>"
             if rates is not None else "%{y}: %{x} reports<extra></extra>",
         ))
         result.update_layout(yaxis=dict(autorange="reversed"))
-    shades = ("#222222", "#777777", "#4a4a4a", "#999999", "#555555", "#bbbbbb")
     for index, trace in enumerate(result.data):
-        shade = shades[index % len(shades)]
+        shade = PALETTE[index % len(PALETTE)]
+        if figure_key == "fig_activities":
+            shade = TEAL
+        elif figure_key == "fig_forecast":
+            shade = BLUE if index == 0 else RUST
+        elif figure_key == "fig_dual_axis":
+            shade = BLUE if index == 0 else TEAL
         if trace.type in ("bar", "scattergeo"):
             trace.marker.color = shade
         elif trace.type in ("scatter", "scattergl"):
@@ -134,7 +144,7 @@ def paper_figure(fig, figure_key=None):
             if index % 2:
                 trace.line.dash = "dash"
             if trace.fill:
-                trace.fillcolor = "rgba(110,110,110,0.14)"
+                trace.fillcolor = "rgba(180,88,67,0.16)"
     result.update_layout(
         template="plotly_white", title=None,
         font=dict(family="STIX Two Text, Times New Roman, serif", size=14, color="#222222"),
@@ -142,7 +152,7 @@ def paper_figure(fig, figure_key=None):
         margin=dict(l=60, r=25, t=25, b=55),
         legend=dict(font=dict(size=11)),
         hoverlabel=dict(font=dict(family="STIX Two Text, Times New Roman, serif")),
-        coloraxis=dict(colorscale=[[0, "#dddddd"], [1, "#333333"]]),
+        coloraxis=dict(colorscale=[[0, "#dce8f1"], [0.55, BLUE], [1, RUST]]),
     )
     result.update_xaxes(showgrid=True, gridcolor="#e5e5e5", zeroline=False)
     result.update_yaxes(showgrid=False, zeroline=False)
@@ -209,9 +219,12 @@ def create_dash_app(figures_dict=None, kpis=None, clean_sharks=None, geo_df=None
         html.Header([
             html.P("ESILV · Programming in Data Science", className="eyebrow"),
             html.H1(PROJECT_TITLE),
-            html.P("Patterns in time, activity and place · 1960–2018", className="subtitle"),
-            html.P(DATASET_NAMES, className="metadata"),
             html.P(" · ".join(TEAM_MEMBERS), className="authors"),
+            html.P("ESILV · Pôle Léonard de Vinci", className="affiliation"),
+            html.P([html.Strong("Abstract. "),
+                    "Reported incidents are examined by place, activity and time, "
+                    "then compared with international tourism arrivals."], className="abstract"),
+            html.P(DATASET_NAMES, className="metadata"),
         ], className="paper-header"),
         html.Div([
             html.Span([html.Strong(kpis["total_incidents"]), "reported incidents"]),
@@ -252,7 +265,7 @@ def create_dash_app(figures_dict=None, kpis=None, clean_sharks=None, geo_df=None
             country_counts = filtered["Country_clean"].value_counts().head(5).sort_values()
             countries_fig = px.bar(x=country_counts.values, y=country_counts.index,
                                    orientation="h", labels={"x": "Reports", "y": "Country"})
-            countries_fig.update_traces(marker_color="#333333")
+            countries_fig.update_traces(marker_color=BLUE)
 
             if geo_df is None:
                 map_fig = figures_dict.get("fig_map", go.Figure())
@@ -275,7 +288,7 @@ def create_dash_app(figures_dict=None, kpis=None, clean_sharks=None, geo_df=None
                         points, lat="latitude", lon="longitude", size="Reports", size_max=20,
                         hover_name="Area_clean", projection="natural earth",
                     )
-                    map_fig.update_traces(marker_color="#333333", marker_opacity=0.72)
+                    map_fig.update_traces(marker_color=TEAL, marker_opacity=0.72)
                     map_fig.update_geos(showland=True, landcolor="#f1f1f1",
                                         showcoastlines=True, coastlinecolor="#bbbbbb")
             return paper_figure(countries_fig), paper_figure(map_fig)
@@ -338,9 +351,10 @@ def export_dashboard_html(figures_dict, kpis, output_path):
 <title>{PROJECT_TITLE} · Figure report</title><style>{PAPER_CSS}</style></head><body>
 <div class="paper"><header class="paper-header">
 <p class="eyebrow">ESILV · Programming in Data Science</p><h1>{PROJECT_TITLE}</h1>
-<p class="subtitle">Patterns in time, activity and place · 1960–2018</p>
-<p class="metadata">{escape_html(DATASET_NAMES)}</p>
-<p class="authors">{escape_html(' · '.join(TEAM_MEMBERS))}</p></header>
+<p class="authors">{escape_html(' · '.join(TEAM_MEMBERS))}</p>
+<p class="affiliation">ESILV · Pôle Léonard de Vinci</p>
+<p class="abstract"><strong>Abstract. </strong>Reported incidents are examined by place, activity and time, then compared with international tourism arrivals.</p>
+<p class="metadata">{escape_html(DATASET_NAMES)}</p></header>
 {summary}<main>{''.join(fragments)}</main>
 <footer class="paper-footer">
 <a href="https://www.kaggle.com/datasets/mexwell/global-shark-attack">GSAF dataset</a>
