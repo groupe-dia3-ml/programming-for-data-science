@@ -16,10 +16,8 @@ import requests
 PROJECT_TITLE = "Reported Shark Incidents"
 BLUE, RUST, TEAL = "#315b8a", "#b45843", "#2f7c74"
 PALETTE = (BLUE, RUST, TEAL, "#7a5a91", "#ad8336", "#5c8651")
-DATASET_NAMES = (
-    "Global Shark Attack File (GSAF) · "
-    "World Bank International Tourism Arrivals (ST.INT.ARVL)"
-)
+GSAF_URL = "https://www.kaggle.com/datasets/mexwell/global-shark-attack"
+TOURISM_URL = "https://data.worldbank.org/indicator/ST.INT.ARVL"
 TEAM_MEMBERS = [
     "Maxime Laurent", "Louis Le Forestier", "Baptiste Noailhac",
     "Romain Thepaut", "Fabien Ramel", "Rayan Iguercha",
@@ -50,7 +48,6 @@ PAPER_CSS = """
 * { box-sizing: border-box; }
 body { margin: 0; background: #fff; color: #222; font-family: 'STIX Two Text', 'Times New Roman', serif; }
 .paper { max-width: 1120px; margin: 28px auto; padding: 48px 68px 64px; background: #fff; }
-.eyebrow { margin: 0 0 22px; color: #444; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
 h1, h2 { font-family: inherit; font-weight: 400; }
 h1 { margin: 0 0 14px; font-size: 42px; letter-spacing: -.025em; }
 h2 { margin: 0 0 8px; font-size: 27px; }
@@ -59,6 +56,7 @@ h2 { margin: 0 0 8px; font-size: 27px; }
 .abstract { margin: 29px auto 0; max-width: 760px; border-top: 1px solid #bbb; padding-top: 16px; text-align: left; font-size: 14px; line-height: 1.5; }
 .abstract strong { font-weight: 700; }
 .metadata { margin: 9px auto 0; max-width: 760px; color: #555; text-align: left; font-size: 12px; line-height: 1.5; }
+.metadata a { color: #333; text-decoration: underline; text-underline-offset: 3px; }
 .paper-header { border-top: 2px solid #222; padding: 22px 0 28px; border-bottom: 1px solid #999; text-align: center; }
 .summary { display: flex; gap: 42px; margin: 24px 0 30px; color: #222; font-size: 14px; }
 .summary strong { font-family: inherit; font-size: 22px; font-weight: 400; margin-right: 7px; }
@@ -217,14 +215,15 @@ def create_dash_app(figures_dict=None, kpis=None, clean_sharks=None, geo_df=None
 
     app.layout = html.Div([
         html.Header([
-            html.P("ESILV · Programming in Data Science", className="eyebrow"),
             html.H1(PROJECT_TITLE),
             html.P(" · ".join(TEAM_MEMBERS), className="authors"),
             html.P("ESILV · Pôle Léonard de Vinci", className="affiliation"),
             html.P([html.Strong("Abstract. "),
                     "Reported incidents are examined by place, activity and time, "
                     "then compared with international tourism arrivals."], className="abstract"),
-            html.P(DATASET_NAMES, className="metadata"),
+            html.P([html.A("Global Shark Attack File (GSAF)", href=GSAF_URL), " · ",
+                    html.A("World Bank International Tourism Arrivals (ST.INT.ARVL)",
+                           href=TOURISM_URL)], className="metadata"),
         ], className="paper-header"),
         html.Div([
             html.Span([html.Strong(kpis["total_incidents"]), "reported incidents"]),
@@ -234,8 +233,8 @@ def create_dash_app(figures_dict=None, kpis=None, clean_sharks=None, geo_df=None
         controls,
         html.Main(sections),
         html.Footer([
-            html.A("GSAF dataset", href="https://www.kaggle.com/datasets/mexwell/global-shark-attack"),
-            html.A("World Bank indicator", href="https://data.worldbank.org/indicator/ST.INT.ARVL"),
+            html.A("GSAF dataset", href=GSAF_URL),
+            html.A("World Bank indicator", href=TOURISM_URL),
             html.P("Reported incidents and tourism arrivals do not measure individual exposure."),
         ], className="paper-footer"),
     ], className="paper")
@@ -350,15 +349,15 @@ def export_dashboard_html(figures_dict, kpis, output_path):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{PROJECT_TITLE} · Figure report</title><style>{PAPER_CSS}</style></head><body>
 <div class="paper"><header class="paper-header">
-<p class="eyebrow">ESILV · Programming in Data Science</p><h1>{PROJECT_TITLE}</h1>
+<h1>{PROJECT_TITLE}</h1>
 <p class="authors">{escape_html(' · '.join(TEAM_MEMBERS))}</p>
 <p class="affiliation">ESILV · Pôle Léonard de Vinci</p>
 <p class="abstract"><strong>Abstract. </strong>Reported incidents are examined by place, activity and time, then compared with international tourism arrivals.</p>
-<p class="metadata">{escape_html(DATASET_NAMES)}</p></header>
+<p class="metadata"><a href="{GSAF_URL}">Global Shark Attack File (GSAF)</a> · <a href="{TOURISM_URL}">World Bank International Tourism Arrivals (ST.INT.ARVL)</a></p></header>
 {summary}<main>{''.join(fragments)}</main>
 <footer class="paper-footer">
-<a href="https://www.kaggle.com/datasets/mexwell/global-shark-attack">GSAF dataset</a>
-<a href="https://data.worldbank.org/indicator/ST.INT.ARVL">World Bank indicator</a>
+<a href="{GSAF_URL}">GSAF dataset</a>
+<a href="{TOURISM_URL}">World Bank indicator</a>
 <p>Reported incidents and tourism arrivals do not measure individual exposure.</p>
 </footer></div></body></html>'''
     output.write_text(document, encoding="utf-8")
