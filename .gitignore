@@ -4,6 +4,7 @@ projet/data/*.tsv
 projet/data/*.xls
 projet/data/*.xlsx
 projet/data/*.zip
+projet/data/*.nc
 projet/data/countries_shp/
 data/*.csv
 data/*.tsv

@@ -78,16 +78,42 @@ Every dropped column or filter must be justified in a Markdown cell:
 
 ---
 
-## 3. External Dataset Bonus — Tourism Risk Correlation `[+1 pt]`
+## 3. External Dataset Bonus 1 — Tourism Risk Correlation `[+1 pt]`
 
 - **Owner:** Romain Thepaut (`05_tourism_bonus_todo.ipynb`)
-- **Join:** Inner join on `(Country_clean, Year)` across **1995-2020** (26 overlapping years).
+- **Join:** Balanced country-year panel on `(Country_clean, Year)` across **1995-2017** (23 complete years; excludes incomplete year 2018 and preserves zero-attack years), paired with the official World Bank `World` (`WLD`) aggregate for unbiased macro trends.
 - **Calculations:**
-  - Tourism-normalized risk indicator:
-    `attacks_per_1M_tourists = (annual_attacks / annual_arrivals) * 1_000_000`
-  - Global and per-country **Pearson** and **Spearman** correlation between annual tourist arrivals and annual shark attacks.
-  - Comparative ranking of top affected coastal countries: **Raw Attack Count** vs. **Attacks per 1 Million Tourists** (distinguishing sheer volume from relative risk).
-- **Visualizations:** Dual-axis time-series chart (attacks vs. tourist arrivals) + side-by-side ranking bar chart.
+  - Global **Pearson**, **Spearman**, and OLS slope contrasting **Non-Fatal attacks ($r = +0.938$, $R^2 = 88.1\%$)** vs. **Fatal attacks ($r = -0.163$)** against World Tourism (`WLD`).
+  - Balanced tourism-normalized risk indicator (`attacks_per_1M_tourists`) reversing raw volume rankings (USA #1 raw -> #9 normalized; New Caledonia / French Polynesia / Australia top relative risk).
+  - Per-country & linearly detrended natural-experiment shocks (**Egypt 1995-2017**: $r_{\text{detrended}} = +0.584$; **USA 2006-2017 post-break**: $r_{\text{detrended}} = +0.715$; **Brazil**: $r = -0.534$).
+- **Visualizations:** Dual-axis global timeline (Non-Fatal & Fatal vs. `WLD` Tourism) + side-by-side ranking reversal bar chart + 2-panel country shock proof (Egypt & USA).
+
+---
+
+## 3b. External Dataset Bonus 2 — Ocean Surface Temperature & Climate Correlation `[Complementary Bonus]`
+
+- **Notebook:** `06_ocean_temperature_bonus.ipynb` (`projet/src/data_loader.py` + `projet/src/indicators.py`)
+- **External Source:** NOAA NCEI Global Ocean Average Temperature Departures (`projet/data/ocean_temperature.csv`, monthly anomalies in degrees Celsius vs. 1901-2000 baseline).
+- **Join:** Annual (`Year`) and monthly (`Year`, `Month`) joins across **1960-2017** (58 complete years / 696 monthly observations; excludes incomplete year 2018 in `attacks.csv`).
+- **Calculations:**
+  - **Pearson ($r$)**, **Spearman ($\rho$)**, **OLS slope per +0.1 C**, and **linearly detrended Pearson** correlations between ocean warming anomalies and all attacks, unprovoked attacks, non-fatal vs. fatal attacks, surfing/recreational activities, and fatality rate (%).
+  - **Warming Regime Stratification:** Mean annual attacks across cooler (`< +0.1 C`), moderate (`+0.1 to +0.4 C`), and warmer (`> +0.4 C`) ocean regimes.
+  - **Per-country correlation (1960-2017):** Top 8 shark-affected nations including Reunion (absent from World Bank tourism data).
+  - **Methodological Rigor Check:** Explicit linear detrending comparison distinguishing secular climate/exposure co-trends from short-term shocks.
+- **Visualizations:** Dual-axis ocean warming vs. non-fatal/fatal attacks timeline + warming-regime grouped bar chart + scatter plot with OLS regression trend.
+
+---
+
+## 3c. External Dataset Bonus++ — Coastal Capture Fisheries & Overfishing `[Ecological Synthesis]`
+
+- **Notebook:** `07_fisheries_overfishing_bonus_plus.ipynb` (`projet/src/data_loader.py` + `projet/src/indicators.py`)
+- **External Sources:** World Bank / FAO Capture Fisheries (`ER.FSH.CAPT.MT`, 1960-2017) + FAO SOFIA / OWID Overexploited Marine Fish Stocks (%, 1974-2017).
+- **Calculations:**
+  - Global share of overexploited fish stocks (%) vs. unprovoked ($r = +0.870$, $\rho = +0.910$), surfing ($r = +0.880$), fishing-related ($r = +0.635$), and fatal ($r = +0.436$) shark attacks (1974-2017).
+  - Two-era catch ceiling comparison (`1960-1989` industrial expansion vs. `1990-2017` ~92M MT overfishing plateau where shark attacks double from 46.2/yr to 92.6/yr).
+  - **Australia Prey-Depletion Case Study (`1990-2017`):** Inverse relationship between declining Australian wild catches and surging shark attacks ($r = -0.670$, $\rho = -0.724$).
+  - **3-Driver Synthesis Heatmap (`1995-2017`):** Unified correlation matrix comparing Tourism (`WLD`), Ocean Temp Anomaly (`NOAA`), Overfished Stocks (`FAO`), and Wild Catch (`MT`) against shark attack outcomes.
+- **Visualizations:** Overfished stocks dual-axis timeline + two-era catch ceiling chart + Australia prey-depletion chart + 3-driver correlation heatmap.
 
 ---
 
@@ -95,7 +121,7 @@ Every dropped column or filter must be justified in a Markdown cell:
 
 - **Owner:** Maxime Laurent (`projet/src/dashboard.py`)
 - **Mandatory Header Elements:**
-  - Project title and both dataset titles (`Global Shark Attack (GSAF)` + `World Bank International Tourism (ST.INT.ARVL)`).
+  - Project title and all dataset titles (`Global Shark Attack (GSAF)` + `World Bank International Tourism (ST.INT.ARVL)` + `NOAA NCEI Global Ocean Temperature` + `FAO/World Bank Capture Fisheries & Overfishing`).
   - Full names of all 4 team members (`Maxime Laurent`, `Louis Le Forestier`, `Baptiste Noailhac`, `Romain Thepaut`).
-- **Layout:** 5 clean tabs (`dcc.Tabs`) matching the 4 queries + Tourism Bonus, with interactive filters (year slider, country selector, activity filter).
+- **Layout:** 7 clean tabs (`dcc.Tabs`) matching the 4 queries + Tourism Bonus (corrected) + Ocean Temperature Bonus + Bonus++ Overfishing & Multi-Driver Synthesis.
 - **Static Proof Export:** `export_dashboard_html()` saves `rendu/Laurent_dashboard.html` so the instructor has offline proof of all charts (`-2 pts` penalty protection).

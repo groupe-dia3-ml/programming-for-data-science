@@ -2,7 +2,9 @@
 # Module for loading, exploring, cleaning, and merging the project datasets
 # Owner: Louis Le Forestier
 # Primary dataset: Global Shark Attack (GSAF - Kaggle mexwell)
-# Bonus dataset: International tourism, number of arrivals (World Bank ST.INT.ARVL)
+# Bonus dataset 1: International tourism, number of arrivals (World Bank ST.INT.ARVL)
+# Bonus dataset 2: Global Ocean Surface Temperature Anomalies (NOAA NCEI)
+# Bonus dataset 3 (Bonus++): Coastal Capture Fisheries (World Bank/FAO ER.FSH.CAPT.MT) & Overfished Stocks (FAO/OWID)
 
 import os
 import re
@@ -288,10 +290,10 @@ def clean_shark_data(df):
     return clean_df
 
 
-# Function for reshaping tourism data and merging it with annual shark attack counts
-# Input: cleaned shark_df (pd.DataFrame), raw tourism_df (pd.DataFrame)
-# Output: merged DataFrame on (Country_clean, Year) covering 1995-2020 with annual attacks and arrivals
-def clean_and_merge_tourism(shark_df, tourism_df):
+# Function for reshaping tourism data and building a balanced country-year panel with shark attacks
+# Input: cleaned shark_df (pd.DataFrame), raw tourism_df (pd.DataFrame), end_year (int)
+# Output: balanced DataFrame on (Country_clean, Year) covering 1995-end_year with zero-attack years and WLD totals
+def clean_and_merge_tourism(shark_df, tourism_df, end_year=2017):
     # Melt World Bank tourism dataset from wide year columns to long format
     year_cols = [c for c in tourism_df.columns if c.isdigit()]
     melted = pd.melt(
@@ -302,30 +304,254 @@ def clean_and_merge_tourism(shark_df, tourism_df):
         value_name='Arrivals'
     )
 
-    # Convert Year to integer and filter the overlapping period (1995 to 2020)
+    # Convert Year to integer and restrict to complete overlapping years (1995 to end_year; excludes incomplete 2018)
     melted['Year'] = pd.to_numeric(melted['Year'], errors='coerce')
     melted = melted.dropna(subset=['Year', 'Arrivals']).copy()
     melted['Year'] = melted['Year'].astype(int)
-    melted = melted[(melted['Year'] >= 1995) & (melted['Year'] <= 2020)]
+    melted = melted[(melted['Year'] >= 1995) & (melted['Year'] <= end_year)].copy()
+
+    # Extract official World Bank global aggregate (WLD) for unbiased global time-series analysis
+    wld_map = (
+        melted[melted['Country Code'] == 'WLD']
+        .set_index('Year')['Arrivals']
+        .to_dict()
+    )
 
     # Align country names
     melted['Country_clean'] = melted['Country Name'].apply(_clean_country_name)
 
-    # Aggregate annual shark attacks and fatal attacks by Country_clean and Year
-    shark_period = shark_df[(shark_df['Year'] >= 1995) & (shark_df['Year'] <= 2020)].copy()
+    # Aggregate annual shark attacks (all, unprovoked, non-fatal, fatal) by Country_clean and Year
+    shark_period = shark_df[(shark_df['Year'] >= 1995) & (shark_df['Year'] <= end_year)].copy()
     annual_shark = shark_period.groupby(['Country_clean', 'Year']).agg(
         annual_attacks=('Country_clean', 'count'),
+        unprovoked_attacks=('Type_clean', lambda s: (s == 'Unprovoked').sum()),
+        non_fatal_attacks=('Fatal_clean', lambda s: (s == 'N').sum()),
         fatal_attacks=('Fatal_clean', lambda s: (s == 'Y').sum())
     ).reset_index()
 
-    # Inner join on Country_clean and Year
+    # Keep all countries with >= 1 recorded shark attack in 1995-end_year and preserve their zero-attack years
+    affected_countries = set(annual_shark['Country_clean'].unique())
+    panel_base = melted[melted['Country_clean'].isin(affected_countries)].copy()
+
     merged = pd.merge(
-        melted,
+        panel_base,
         annual_shark,
         on=['Country_clean', 'Year'],
-        how='inner'
+        how='left'
     )
+    for col in ['annual_attacks', 'unprovoked_attacks', 'non_fatal_attacks', 'fatal_attacks']:
+        merged[col] = merged[col].fillna(0).astype(int)
+
+    # Attach global WLD arrivals and global GSAF annual totals for unbiased macro trend analysis
+    global_shark = shark_period.groupby('Year').agg(
+        world_total_attacks=('Year', 'count'),
+        world_unprovoked=('Type_clean', lambda s: (s == 'Unprovoked').sum()),
+        world_non_fatal=('Fatal_clean', lambda s: (s == 'N').sum()),
+        world_fatal=('Fatal_clean', lambda s: (s == 'Y').sum())
+    ).reset_index()
+    merged = pd.merge(merged, global_shark, on='Year', how='left')
+    merged['world_arrivals'] = merged['Year'].map(wld_map)
 
     # Sort chronologically by country
     merged = merged.sort_values(by=['Country_clean', 'Year']).reset_index(drop=True)
     return merged
+
+
+# Function for loading the NOAA Global Ocean Surface Temperature Anomalies CSV
+# Input: file_path (str) - path to ocean_temperature.csv inside projet/data/
+# Output: raw pandas DataFrame with Date and Departure from Average columns
+def load_ocean_temp_data(file_path):
+    # Verify file existence on disk
+    if not os.path.exists(file_path):
+        raise FileNotFoundError(
+            f"Ocean temperature dataset not found at '{file_path}'. See doc/DATA_SETUP.md."
+        )
+
+    # Read NOAA NCEI Climate-at-a-Glance CSV skipping metadata comment lines starting with '#'
+    df = pd.read_csv(file_path, comment='#')
+    df.columns = df.columns.str.strip()
+    return df
+
+
+# Function for cleaning NOAA ocean temperature anomalies and merging with annual/monthly shark attacks
+# Input: cleaned shark_df (pd.DataFrame), raw ocean_df (pd.DataFrame), end_year (int)
+# Output: dictionary with annual_merged and monthly_merged DataFrames (1960 to end_year)
+def clean_and_merge_ocean_temp(shark_df, ocean_df, end_year=2017):
+    # Parse YYYYMM Date values into integer Year and Month columns
+    clean_ocean = ocean_df.copy()
+    date_col = 'Date' if 'Date' in clean_ocean.columns else clean_ocean.columns[0]
+    val_col = 'Departure from Average' if 'Departure from Average' in clean_ocean.columns else clean_ocean.columns[1]
+
+    date_str = clean_ocean[date_col].astype(str).str.strip()
+    clean_ocean['Year'] = pd.to_numeric(date_str.str[:4], errors='coerce')
+    clean_ocean['Month'] = pd.to_numeric(date_str.str[4:6], errors='coerce')
+    clean_ocean['Temp_Anomaly'] = pd.to_numeric(clean_ocean[val_col], errors='coerce')
+    clean_ocean = clean_ocean.dropna(subset=['Year', 'Temp_Anomaly']).copy()
+    clean_ocean['Year'] = clean_ocean['Year'].astype(int)
+
+    # Filter complete modern reporting years (1960 to end_year; excludes incomplete 2018)
+    shark_period = shark_df[(shark_df['Year'] >= 1960) & (shark_df['Year'] <= end_year)].copy()
+    ocean_period = clean_ocean[(clean_ocean['Year'] >= 1960) & (clean_ocean['Year'] <= end_year)].copy()
+
+    # 1. Annual aggregation of ocean anomalies and shark attack indicators
+    annual_ocean = ocean_period.groupby('Year', as_index=False)['Temp_Anomaly'].mean()
+    annual_shark = shark_period.groupby('Year').agg(
+        total_attacks=('Year', 'count'),
+        unprovoked_attacks=('Type_clean', lambda s: (s == 'Unprovoked').sum()),
+        non_fatal_attacks=('Fatal_clean', lambda s: (s == 'N').sum()),
+        fatal_attacks=('Fatal_clean', lambda s: (s == 'Y').sum()),
+        surfing_attacks=('Activity_group', lambda s: (s == 'Surfing').sum()),
+        recreational_attacks=('Activity_group', lambda s: s.isin(['Surfing', 'Swimming', 'Diving']).sum()),
+        affected_countries=('Country_clean', 'nunique')
+    ).reset_index()
+
+    known_fatal = annual_shark['fatal_attacks'] + annual_shark['non_fatal_attacks']
+    annual_shark['fatality_rate_pct'] = np.where(
+        known_fatal > 0,
+        (annual_shark['fatal_attacks'] / known_fatal) * 100,
+        np.nan
+    ).round(2)
+
+    annual_merged = pd.merge(annual_shark, annual_ocean, on='Year', how='inner')
+    annual_merged = annual_merged.sort_values('Year').reset_index(drop=True)
+
+    # 2. Monthly aggregation for higher-resolution time-series testing
+    monthly_ocean = ocean_period.dropna(subset=['Month']).copy()
+    monthly_ocean['Month'] = monthly_ocean['Month'].astype(int)
+    shark_monthly = shark_period.dropna(subset=['Month']).copy()
+    shark_monthly['Month'] = shark_monthly['Month'].astype(int)
+
+    monthly_shark = shark_monthly.groupby(['Year', 'Month']).agg(
+        monthly_attacks=('Year', 'count'),
+        monthly_non_fatal=('Fatal_clean', lambda s: (s == 'N').sum())
+    ).reset_index()
+
+    monthly_merged = pd.merge(
+        monthly_ocean[['Year', 'Month', 'Temp_Anomaly']],
+        monthly_shark,
+        on=['Year', 'Month'],
+        how='left'
+    )
+    monthly_merged['monthly_attacks'] = monthly_merged['monthly_attacks'].fillna(0).astype(int)
+    monthly_merged['monthly_non_fatal'] = monthly_merged['monthly_non_fatal'].fillna(0).astype(int)
+    monthly_merged = monthly_merged.sort_values(['Year', 'Month']).reset_index(drop=True)
+
+    return {
+        "annual_merged": annual_merged,
+        "monthly_merged": monthly_merged,
+        "ocean_clean": clean_ocean
+    }
+
+
+# Function for loading World Bank / FAO Capture Fisheries Production CSV (ER.FSH.CAPT.MT)
+# Input: file_path (str) - path to fisheries_capture.csv inside projet/data/
+# Output: raw pandas DataFrame of capture fisheries production in metric tons
+def load_fisheries_data(file_path):
+    # Verify file existence on disk
+    if not os.path.exists(file_path):
+        raise FileNotFoundError(
+            f"Fisheries capture dataset not found at '{file_path}'. See doc/DATA_SETUP.md."
+        )
+
+    # Read World Bank CSV skipping the 4 leading metadata rows
+    df = pd.read_csv(file_path, skiprows=4)
+    df.columns = df.columns.str.strip()
+    unnamed_cols = [c for c in df.columns if c.startswith('Unnamed:')]
+    if unnamed_cols:
+        df = df.drop(columns=unnamed_cols)
+    return df
+
+
+# Function for loading FAO / Our World in Data Global Overfished Stocks CSV
+# Input: file_path (str) - path to overfished_stocks.csv inside projet/data/
+# Output: raw pandas DataFrame with entity, year, sustainable_fish, and overexploited_fish columns
+def load_overfished_stocks_data(file_path):
+    # Verify file existence on disk
+    if not os.path.exists(file_path):
+        raise FileNotFoundError(
+            f"Overfished stocks dataset not found at '{file_path}'. See doc/DATA_SETUP.md."
+        )
+
+    df = pd.read_csv(file_path)
+    df.columns = df.columns.str.strip()
+    return df
+
+
+# Function for cleaning and merging coastal capture fisheries and overfishing stocks with shark attacks
+# Input: cleaned shark_df (pd.DataFrame), raw fisheries_df (pd.DataFrame), raw overfished_df (pd.DataFrame, optional), end_year (int)
+# Output: dictionary with global_merged (1960-end_year), overfished_merged (1974-end_year), and country_panel DataFrames
+def clean_and_merge_fisheries(shark_df, fisheries_df, overfished_df=None, end_year=2017):
+    # Melt World Bank / FAO capture fisheries wide table to long format (1960-end_year)
+    year_cols = [c for c in fisheries_df.columns if c.isdigit() and 1960 <= int(c) <= end_year]
+    melted = pd.melt(
+        fisheries_df,
+        id_vars=['Country Name', 'Country Code'],
+        value_vars=year_cols,
+        var_name='Year',
+        value_name='Capture_MT'
+    )
+    melted['Year'] = pd.to_numeric(melted['Year'], errors='coerce')
+    melted = melted.dropna(subset=['Year', 'Capture_MT']).copy()
+    melted['Year'] = melted['Year'].astype(int)
+    melted['Country_clean'] = melted['Country Name'].apply(_clean_country_name)
+
+    # Filter shark dataset to complete years 1960-end_year
+    shark_period = shark_df[(shark_df['Year'] >= 1960) & (shark_df['Year'] <= end_year)].copy()
+
+    # 1. Global annual shark attack indicators
+    annual_shark = shark_period.groupby('Year').agg(
+        total_attacks=('Year', 'count'),
+        unprovoked_attacks=('Type_clean', lambda s: (s == 'Unprovoked').sum()),
+        provoked_attacks=('Type_clean', lambda s: (s == 'Provoked').sum()),
+        non_fatal_attacks=('Fatal_clean', lambda s: (s == 'N').sum()),
+        fatal_attacks=('Fatal_clean', lambda s: (s == 'Y').sum()),
+        fishing_attacks=('Activity_group', lambda s: (s == 'Fishing').sum()),
+        surfing_attacks=('Activity_group', lambda s: (s == 'Surfing').sum()),
+        diving_attacks=('Activity_group', lambda s: (s == 'Diving').sum()),
+    ).reset_index()
+    known_f = annual_shark['fatal_attacks'] + annual_shark['non_fatal_attacks']
+    annual_shark['fatality_rate_pct'] = np.where(
+        known_f > 0, (annual_shark['fatal_attacks'] / known_f) * 100, np.nan
+    ).round(2)
+
+    # Extract global capture fisheries series (WLD) in million metric tons
+    wld_fish = melted[melted['Country Code'] == 'WLD'][['Year', 'Capture_MT']].copy()
+    wld_fish['Capture_Million_MT'] = wld_fish['Capture_MT'] / 1_000_000.0
+    global_merged = pd.merge(annual_shark, wld_fish, on='Year', how='inner').sort_values('Year').reset_index(drop=True)
+
+    # 2. Merge FAO global share of overexploited fish stocks (1974-end_year) when provided
+    overfished_merged = pd.DataFrame()
+    if overfished_df is not None and not overfished_df.empty:
+        wld_ov = overfished_df[overfished_df['entity'] == 'World'][
+            ['year', 'sustainable_fish', 'overexploited_fish']
+        ].copy()
+        wld_ov = wld_ov.rename(columns={'year': 'Year'})
+        wld_ov['Year'] = pd.to_numeric(wld_ov['Year'], errors='coerce')
+        wld_ov = wld_ov.dropna(subset=['Year', 'overexploited_fish'])
+        wld_ov['Year'] = wld_ov['Year'].astype(int)
+        overfished_merged = pd.merge(
+            global_merged, wld_ov, on='Year', how='inner'
+        ).sort_values('Year').reset_index(drop=True)
+
+    # 3. Balanced country-year panel for coastal nations with recorded shark attacks
+    country_shark = shark_period.groupby(['Country_clean', 'Year']).agg(
+        annual_attacks=('Year', 'count'),
+        unprovoked_attacks=('Type_clean', lambda s: (s == 'Unprovoked').sum()),
+        fishing_attacks=('Activity_group', lambda s: (s == 'Fishing').sum()),
+        non_fatal_attacks=('Fatal_clean', lambda s: (s == 'N').sum()),
+        fatal_attacks=('Fatal_clean', lambda s: (s == 'Y').sum()),
+    ).reset_index()
+
+    affected = set(country_shark['Country_clean'].unique())
+    country_base = melted[melted['Country_clean'].isin(affected)].copy()
+    country_panel = pd.merge(country_base, country_shark, on=['Country_clean', 'Year'], how='left')
+    for col in ['annual_attacks', 'unprovoked_attacks', 'fishing_attacks', 'non_fatal_attacks', 'fatal_attacks']:
+        country_panel[col] = country_panel[col].fillna(0).astype(int)
+    country_panel['Capture_kT'] = country_panel['Capture_MT'] / 1_000.0
+    country_panel = country_panel.sort_values(['Country_clean', 'Year']).reset_index(drop=True)
+
+    return {
+        "global_merged": global_merged,
+        "overfished_merged": overfished_merged,
+        "country_panel": country_panel
+    }

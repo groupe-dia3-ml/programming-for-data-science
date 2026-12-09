@@ -13,7 +13,11 @@ projet/data/
 ├── .gitkeep
 ├── README.md
 ├── attacks.csv                  # Primary dataset (Global Shark Attack - Kaggle mexwell)
-├── tourism_arrivals.csv         # External bonus dataset (World Bank ST.INT.ARVL)
+├── tourism_arrivals.csv         # External bonus dataset 1 (World Bank ST.INT.ARVL)
+├── ocean_temperature.csv        # External bonus dataset 2 (NOAA NCEI Global Ocean Temp Anomalies)
+├── noaa_ersst_v5_ltm.nc         # Official NOAA PSL ERSSTv5 1991-2020 Monthly Gridded Ocean SST (2x2 deg)
+├── fisheries_capture.csv        # External bonus++ dataset 3a (World Bank / FAO ER.FSH.CAPT.MT)
+├── overfished_stocks.csv        # External bonus++ dataset 3b (FAO SOFIA / OWID Overfished Stocks)
 ├── locations_geocoded.csv       # Generated once by notebook 04 (coastal coordinates cache)
 └── countries_shp/               # Optional Natural Earth shapefile (copied from Lab 8)
     ├── ne_110m_admin_0_countries.shp
@@ -63,6 +67,39 @@ python -c "import requests, zipfile, io, os; os.makedirs('projet/data', exist_ok
 
 ---
 
+## 3b. External Bonus Dataset 2 — Global Ocean Surface Temperature Anomalies (NOAA NCEI)
+
+- **Title:** Global Ocean Average Temperature Departures (Degrees Celsius vs. 1901-2000 baseline)
+- **Official Source:** NOAA National Centers for Environmental Information (NCEI) — Climate at a Glance
+- **Direct CSV Download (no login required):** https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/global/time-series/globe/ocean/1/0/1960-2024/data.csv
+- **Coverage:** Monthly global ocean surface temperature anomalies from **1960-01 to 2024-12** (780 monthly rows, full 58-year overlap with GSAF 1960-2017).
+
+### Automatic Download via Python (No Extra Packages Required)
+
+```bash
+python -c "import urllib.request, os; os.makedirs('projet/data', exist_ok=True); url = 'https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/global/time-series/globe/ocean/1/0/1960-2024/data.csv'; req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}); open('projet/data/ocean_temperature.csv', 'wb').write(urllib.request.urlopen(req, timeout=20).read()); print('Saved projet/data/ocean_temperature.csv')"
+```
+
+> [!NOTE]
+> The NOAA CSV starts with 3 `#` metadata comment lines. Always load it with `pd.read_csv("projet/data/ocean_temperature.csv", comment="#")`.
+
+---
+
+## 3c. External Bonus++ Datasets — Coastal Capture Fisheries & Overfishing (FAO / World Bank / OWID)
+
+- **Dataset 3a:** Capture fisheries production in metric tons (World Bank / FAO Indicator `ER.FSH.CAPT.MT`, 1960-2022, 266 countries/regions)
+  - Direct ZIP URL: https://api.worldbank.org/v2/en/indicator/ER.FSH.CAPT.MT?downloadformat=csv
+- **Dataset 3b:** Share of global marine fish stocks overexploited (FAO SOFIA via Our World in Data, 1974-2023)
+  - Direct CSV URL: https://ourworldindata.org/grapher/fish-stocks-within-sustainable-levels.csv?v=1&csvType=full&useColumnShortNames=true
+
+### Automatic Download via Python (No Extra Packages Required)
+
+```bash
+python -c "import urllib.request, zipfile, io, os; os.makedirs('projet/data', exist_ok=True); req1 = urllib.request.Request('https://api.worldbank.org/v2/en/indicator/ER.FSH.CAPT.MT?downloadformat=csv', headers={'User-Agent': 'Mozilla/5.0'}); z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(req1, timeout=30).read())); name = [n for n in z.namelist() if n.startswith('API_ER.FSH.CAPT.MT')][0]; open('projet/data/fisheries_capture.csv', 'wb').write(z.read(name)); req2 = urllib.request.Request('https://ourworldindata.org/grapher/fish-stocks-within-sustainable-levels.csv?v=1&csvType=full&useColumnShortNames=true', headers={'User-Agent': 'Mozilla/5.0'}); open('projet/data/overfished_stocks.csv', 'wb').write(urllib.request.urlopen(req2, timeout=20).read()); print('Saved fisheries_capture.csv and overfished_stocks.csv')"
+```
+
+---
+
 ## 4. Spatial Auxiliary Files (for Query 4)
 
 1. **Country Shapefile (`projet/data/countries_shp/`):**
@@ -79,7 +116,7 @@ python -c "import requests, zipfile, io, os; os.makedirs('projet/data', exist_ok
 Run this quick check from the repository root after placing your files:
 
 ```bash
-python -c "import os; files = ['projet/data/attacks.csv', 'projet/data/tourism_arrivals.csv']; print({f: os.path.exists(f) for f in files})"
+python -c "import os; files = ['projet/data/attacks.csv', 'projet/data/tourism_arrivals.csv', 'projet/data/ocean_temperature.csv', 'projet/data/fisheries_capture.csv', 'projet/data/overfished_stocks.csv']; print({f: os.path.exists(f) for f in files})"
 ```
 
-Both entries should return `True` before you start coding the notebooks.
+All entries should return `True` before you start coding the notebooks.
