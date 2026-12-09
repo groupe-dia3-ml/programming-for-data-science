@@ -10,7 +10,7 @@ This folder holds the **official team deliverables** to upload to **DVLC** befor
 | --- | :---: | :---: | --- |
 | [`notebook.ipynb`](notebook.ipynb) | Mandatory | Completed & executed (self-contained) | Complete KDD notebook (header with all 6 team members + GitHub link, modular documented functions, Markdown explanations for every indicator, single `if __name__ == "__main__":` block). |
 | [`slides.pdf`](slides.pdf) | Mandatory | Completed (8 slides) | Five-minute presentation exported to PDF via `python projet/slides/build_slides.py` (see [`projet/slides/README.md`](../projet/slides/README.md)). |
-| [`dashboard.html`](dashboard.html) | Strongly recommended | Generated (offline HTML proof ready) | Self-contained HTML proof with all 12 plots and their world basemap. |
+| [`dashboard.html`](dashboard.html) | Strongly recommended | Generated (offline HTML proof ready) | Self-contained figure report with six interactive plots covering all four queries and the tourism bonus. |
 
 ---
 

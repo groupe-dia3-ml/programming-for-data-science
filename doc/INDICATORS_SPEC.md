@@ -93,5 +93,5 @@ Every dropped column or filter must be justified in a Markdown cell:
 - **Mandatory Header Elements:**
   - Project title and both dataset titles (`Global Shark Attack (GSAF)` + `World Bank International Tourism (ST.INT.ARVL)`).
   - Full names of all 6 team members (`Maxime Laurent`, `Louis Le Forestier`, `Baptiste Noailhac`, `Romain Thepaut`, `Fabien Ramel`, `Rayan Iguercha`).
-- **Layout:** 5 clean tabs (`dcc.Tabs`) matching the 4 queries + Tourism Bonus, with interactive filters (year slider, country selector, activity filter).
-- **Static Proof Export:** `export_dashboard_html()` saves `rendu/dashboard.html` so the instructor has offline proof of all charts (`-2 pts` penalty protection).
+- **Layout:** A single report-style page with six numbered figures covering the four queries and tourism bonus. The year, country, and activity filters update the country and coastal figures in the live Dash view.
+- **Static Proof Export:** `export_dashboard_html()` saves `rendu/dashboard.html` with six essential figures spanning all four queries and the tourism bonus (`-2 pts` penalty protection).

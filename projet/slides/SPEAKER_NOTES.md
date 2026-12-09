@@ -10,7 +10,7 @@ The slide deck is a visual aid. It does not assign a speaker to each page. All s
 | 4. Time | 0:40 | The US monthly share peaks in August; Australia and South Africa peak in January. The 2022 Prophet forecast is about 118 reports, with a wide 95% interval of 75–165. |
 | 5. Space | 0:45 | Area-level locations cover 76% of incidents. K-Means groups geocoded reports into six regions; OPTICS identifies denser local hotspots. |
 | 6. Tourism | 0:45 | Per million international arrivals, the country ranking changes. The pooled country-year correlation is 0.384. Arrivals are an imperfect exposure proxy because reported incidents include residents. |
-| 7. Dashboard | 0:30 | Show the dashboard preview and, if requested, filter by year, country or activity in the live app. The offline HTML contains 12 interactive charts. |
+| 7. Dashboard | 0:30 | Show the figure report and, if requested, filter by year, country or activity in the live app. The offline HTML contains six essential interactive figures. |
 | 8. Conclusion | 0:40 | Recap concentration, opposite seasonal peaks and the importance of the denominator. Mention uneven reporting, approximate locations and missing beach-hour exposure. Transition to the notebook demo and Q&A. |
 
 **Total: 5:00**, followed by the notebook demo and Q&A as described in the project statement.
