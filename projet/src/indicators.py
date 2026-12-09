@@ -19,6 +19,9 @@ from scipy.stats import pearsonr, spearmanr
 # Query 1: Grouping & Aggregation [1 point] — Owner: Baptiste Noailhac
 # ==============================================================================
 
+# Function for computing the fatality rate among reports with a known outcome
+# Input: fatal_counts (pd.Series) fatal reports, nonfatal_counts (pd.Series) non-fatal reports
+# Output: pd.Series of fatality rates in percent (fatal / (fatal + non-fatal) x 100)
 def _known_outcome_rate(fatal_counts, nonfatal_counts):
     """Percent fatal among reports with a known Y/N outcome."""
     known_counts = fatal_counts + nonfatal_counts
@@ -547,6 +550,9 @@ def label_spatial_cluster(cluster_subset):
     return f"Australia & South-West Pacific ({top_str})"
 
 
+# Function for converting latitude/longitude degrees into 3D points on a unit sphere
+# Input: latitude_longitude (np.ndarray) array of [latitude, longitude] pairs in degrees
+# Output: np.ndarray of [x, y, z] coordinates used by K-Means
 def unit_sphere_coordinates(latitude_longitude):
     """Convert latitude/longitude degrees to 3D points for global K-Means."""
     latitude, longitude = np.radians(latitude_longitude).T
@@ -557,6 +563,9 @@ def unit_sphere_coordinates(latitude_longitude):
     ))
 
 
+# Function for computing the mean position of points on the globe
+# Input: latitude_longitude (np.ndarray) array of [latitude, longitude] pairs in degrees
+# Output: tuple (mean latitude, mean longitude) in degrees, without dateline errors
 def spherical_centroid(latitude_longitude):
     """Return the mean latitude and longitude without a dateline discontinuity."""
     x, y, z = unit_sphere_coordinates(latitude_longitude).mean(axis=0)
