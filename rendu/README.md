@@ -9,8 +9,8 @@ This folder holds the **official team deliverables** to upload to **DVLC** befor
 | File | Required | Status | Description |
 | --- | :---: | :---: | --- |
 | [`notebook.ipynb`](notebook.ipynb) | Mandatory | Completed & executed (self-contained) | Complete KDD notebook (header with all 6 team members + GitHub link, modular documented functions, Markdown explanations for every indicator, single `if __name__ == "__main__":` block). |
-| [`slides.pdf`](slides.pdf) | Mandatory | Ready (rebuild PDF from `slides.tex` after updating member names) | 10-minute group presentation slide deck exported to PDF (see [`projet/slides/README.md`](../projet/slides/README.md)). |
-| [`dashboard.html`](dashboard.html) | Strongly recommended | Generated (offline HTML proof ready) | Self-contained HTML proof with all 12 plots and their world basemap. |
+| [`slides.pdf`](slides.pdf) | Mandatory | Completed (8 slides) | Five-minute presentation built with `python projet/slides/build_figures.py` then `python projet/slides/build_slides.py` (see [`projet/slides/README.md`](../projet/slides/README.md)). |
+| [`dashboard.html`](dashboard.html) | Strongly recommended | Generated (offline HTML proof ready) | Self-contained figure report with eight interactive color plots covering all four queries and the tourism bonus. |
 
 ---
 
@@ -23,4 +23,5 @@ This folder holds the **official team deliverables** to upload to **DVLC** befor
 - [ ] The Dash dashboard displays all 6 team member names (`Maxime Laurent`, `Louis Le Forestier`, `Baptiste Noailhac`, `Romain Thepaut`, `Fabien Ramel`, `Rayan Iguercha`) and both dataset names.
 - [ ] `dashboard.html` opens cleanly offline with all interactive Plotly charts.
 - [ ] GitHub repository `https://github.com/groupe-dia3-ml/programming-for-data-science` is set to **Public** (`[1 pt]`) with an up-to-date `README.md`.
-- [ ] All 6 team members are prepared and present for the **10-minute group presentation + Q&A** (`-8 pts` penalty if any member is absent).
+- [ ] Rename the notebook and slide PDF for upload as `familyNameLeader notebook.ipynb` and `familyNameLeader slides.pdf`, as required by the project statement.
+- [ ] All 6 team members are prepared and present for the **5-minute group presentation, notebook demo and Q&A** (`-8 pts` penalty if any member is absent).

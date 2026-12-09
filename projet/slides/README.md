@@ -1,28 +1,12 @@
-# Presentation Slides Guide (10-Minute Group Presentation + Live Demo + Q&A)
+# Presentation slides
 
-The six-slide presentation is available as [`slides.pdf`](../../rendu/slides.pdf). Edit [`slides.tex`](slides.tex) to revise the slides.
+[`rendu/slides.pdf`](../../rendu/slides.pdf) is an eight-page English presentation for the five-minute oral specified in the [project statement](https://learning.devinci.fr/mod/resource/view.php?id=333061). It uses one serif typeface, a restrained color palette in the plots, and short figure captions. Team names appear on the cover; no slide assigns a speaker.
 
-Build from the repository root with TeX Live (XeLaTeX, Beamer, PGFPlots, and TeX Gyre Heros).
+The nine slide figures are drawn from the twelve saved Plotly outputs in the executed notebook. Rebuild them and the PDF from the repository root:
 
-```sh
-slides_build=$(mktemp -d)
-latexmk -xelatex -halt-on-error -outdir="$slides_build" projet/slides/slides.tex
-cp "$slides_build/slides.pdf" rendu/slides.pdf
+```bash
+python projet/slides/build_figures.py
+python projet/slides/build_slides.py
 ```
 
-The cover illustration and vector map are in `assets/`. The map uses the coastal cluster points saved in the final notebook and [Natural Earth 1:110m land](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_110m_land.geojson).
-
-## Recommended 6-Slide Structure (10 Minutes Total + Q&A)
-
-| Slide | Title | Target Time | Key Content |
-| :---: | --- | :---: | --- |
-| **1** | Context, Team & Datasets | 1:15 | Project title, all 6 team members, multidimensional problem statement, Global Shark Attack (GSAF) + World Bank Tourism (`ST.INT.ARVL`). |
-| **2** | KDD Pipeline & Data Cleaning | 1:30 | Dataset dimensions, missing values, dropped columns justification, country normalization, and coastal geocoding. |
-| **3** | Queries 1 & 2 (Grouping & Apriori) | 2:00 | Top countries, fatality rate by activity/species, and strongest `Apriori` association rules (support, confidence, lift). |
-| **4** | Queries 3 & 4 (Forecast & Spatial) | 2:00 | Northern vs. Southern hemisphere seasonality, `Prophet` 5-year forecast, and `OPTICS` / `K-Means` coastal hotspot clusters. |
-| **5** | External Dataset Bonus (Tourism) | 2:00 | Raw attack count vs. **Incidents per 1M arrivals** (1995–2017) and the correlation across matched country-years. |
-| **6** | Conclusion & Demo Transition | 1:15 | Key takeaways, data limitations (reporting bias, missing territories), and live transition to `notebook.ipynb` and Dash (`dashboard.html`). |
-
-## Important Reminder
-
-The oral defense is a **10-minute group presentation with Q&A** where all 6 team members present together (no random draw). All 6 team members must attend (`-8 pts` penalty if anyone is absent) and be able to answer questions on `rendu/notebook.ipynb`.
+Edit [`slides.html`](slides.html) for layout or text. The suggested speaking order is in [`SPEAKER_NOTES.md`](SPEAKER_NOTES.md). The notebook demo and Q&A follow the presentation; every member should be ready to answer questions.

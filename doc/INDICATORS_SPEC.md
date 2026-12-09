@@ -46,6 +46,7 @@ Every dropped column or filter must be justified in a Markdown cell:
   - Attack count and **Fatality Rate (`Fatal %`)** by `Activity_group`.
   - Top shark `Species` (cleaned: Great White, Tiger, Bull, Blacktip, Reef, Nurse, Unidentified) vs. fatality rate.
 - **Visualizations:** Plotly horizontal bar chart (Top 10 Countries) and grouped/colored bar chart (Attacks & Fatality Rate by Activity).
+- **Outcome denominator:** Calculate fatality rate as fatal reports divided by reports with a known fatal/nonfatal outcome. Keep unknown outcomes out of that denominator.
 
 ### Query 2 — Frequent Pattern Mining (`Apriori`) `[2 pts]`
 - **Owner:** Baptiste Noailhac (`02_grouping_and_apriori.ipynb`)
@@ -72,7 +73,7 @@ Every dropped column or filter must be justified in a Markdown cell:
   - Geocode unique `(Area, Country)` coastal zones into `projet/data/locations_geocoded.csv`.
   - Build a `GeoDataFrame` (`EPSG:4326`) and perform spatial join with `ne_110m_admin_0_countries.shp`.
   - Exclude country-only centroids from the clustering sample and report the separate area-level coverage.
-  - Apply **K-Means** (`n_clusters=6`, `random_state=42`) and **OPTICS** on `[['latitude', 'longitude']]` to detect major global coastal hotspots (US East Coast / Florida, Hawaii, East Australia, West Australia, South Africa, Brazil/Caribbean).
+  - Apply **K-Means** (`n_clusters=6`, `random_state=42`) to 3D unit-sphere coordinates and **OPTICS** with haversine distance on latitude/longitude in radians to detect major global coastal hotspots (US East Coast / Florida, Hawaii, East Australia, West Australia, South Africa, Brazil/Caribbean).
   - Summarize each cluster (attack count, dominant activity, fatality rate).
 - **Visualizations:** Interactive Plotly `scatter_geo` world map colored by spatial cluster with hover details.
 
@@ -81,7 +82,7 @@ Every dropped column or filter must be justified in a Markdown cell:
 ## 3. External Dataset Bonus — Reported Incidents and Tourism Arrivals
 
 - **Owner** — Romain Thepaut (`05_tourism_bonus.ipynb`).
-- **Panel** — Match geographies with incident reports and positive arrival data. Retain their complete years from 1995 through 2017, counting zero reports in years without a matching incident. The GSAF snapshot ends in June 2018.
+- **Panel** — Match geographies with at least one incident report in the 1960–2018 source snapshot to positive arrival data. Retain their complete years from 1995 through 2017, counting zero reports in years without a matching incident. The GSAF snapshot ends in June 2018.
 - **Comparison** — Divide reports by arrivals and scale by one million. Sum both measures over the same panel for each geography. The charts compare the eight geographies with the most reports.
 - **Correlation** — Calculate descriptive Pearson and Spearman correlations across the pooled country-year panel. Incident reports include residents and visitors, and reporting coverage varies.
 
@@ -93,5 +94,5 @@ Every dropped column or filter must be justified in a Markdown cell:
 - **Mandatory Header Elements:**
   - Project title and both dataset titles (`Global Shark Attack (GSAF)` + `World Bank International Tourism (ST.INT.ARVL)`).
   - Full names of all 6 team members (`Maxime Laurent`, `Louis Le Forestier`, `Baptiste Noailhac`, `Romain Thepaut`, `Fabien Ramel`, `Rayan Iguercha`).
-- **Layout:** 5 clean tabs (`dcc.Tabs`) matching the 4 queries + Tourism Bonus, with interactive filters (year slider, country selector, activity filter).
-- **Static Proof Export:** `export_dashboard_html()` saves `rendu/dashboard.html` so the instructor has offline proof of all charts (`-2 pts` penalty protection).
+- **Layout:** A single report-style page with eight numbered figures covering the four queries and tourism bonus. The year, country, and activity filters update the country and coastal figures in the live Dash view.
+- **Static Proof Export:** `export_dashboard_html()` saves `rendu/dashboard.html` with eight figures spanning all four queries and the tourism bonus (`-2 pts` penalty protection).
