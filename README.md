@@ -39,6 +39,8 @@ The objective is to apply the complete **Knowledge Discovery in Databases (KDD)*
 | **Fabien Ramel** | [@Fevoxs](https://github.com/Fevoxs) | Data analysis support, verification, and group oral defense (`fabien.ramel@edu.devinci.fr`) |
 | **Rayan Iguercha** | [@diguercha-ops](https://github.com/diguercha-ops) | Data analysis support, verification, and group oral defense (`rayan.iguercha@edu.devinci.fr`) |
 
+The [project report and oral preparation guide (PDF, in French)](doc/rapport-projet-et-preparation-oral.pdf) explains the methods and results and gives each speaker a timed plan for their slides.
+
 ---
 
 ## Project Pipeline
