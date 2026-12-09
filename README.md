@@ -98,8 +98,9 @@ programming-for-data-science/
 │   └── slides/
 │       ├── README.md                       # Five-minute presentation guide
 │       ├── slides.html                     # Editable presentation source
+│       ├── build_figures.py               # Plots from executed notebook outputs
 │       ├── build_slides.py                # PDF export
-│       └── assets/                         # Cover image and vector coastal map
+│       └── assets/                         # Generated figures and dashboard preview
 │
 └── rendu/                                  # Final DVLC submission deliverables
     ├── README.md                           # Naming conventions & pre-submission checklist

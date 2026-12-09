@@ -23,48 +23,55 @@ TEAM_MEMBERS = [
     "Romain Thepaut", "Fabien Ramel", "Rayan Iguercha",
 ]
 
-# One figure per analytical question, plus the time-series forecast.
+# Eight figures cover every query while leaving room for the live filters.
 FIGURES = [
     ("01", "Reported incidents by country", "fig_countries",
      "Counts describe reporting volume, not individual risk."),
-    ("02", "Association rules", "fig_rules",
+    ("02", "Activities at the time of the incident", "fig_activities",
+     "Activity groups describe recorded circumstances, not exposure-adjusted risk."),
+    ("03", "Association rules", "fig_rules",
      "Support and confidence show co-occurrence; lift does not establish a cause."),
-    ("03", "Seasonal pattern", "fig_seasonality",
+    ("04", "Seasonal pattern", "fig_seasonality",
      "Monthly report shares peak in different local summers."),
-    ("04", "Annual forecast", "fig_forecast",
+    ("05", "Annual forecast", "fig_forecast",
      "The 95% interval conveys substantial uncertainty around the trend."),
-    ("05", "Coastal clusters", "fig_map",
+    ("06", "Coastal clusters", "fig_map",
      "Area-level locations only; country centroids are excluded."),
-    ("06", "Reports and tourism arrivals", "fig_comparison",
+    ("07", "Reports and tourism arrivals", "fig_comparison",
      "Arrivals are an imperfect exposure proxy: reports also include residents."),
+    ("08", "Tourism and reports over time", "fig_dual_axis",
+     "The time series is descriptive and does not establish a causal link."),
 ]
 
 PAPER_CSS = """
 :root { color-scheme: light; }
 * { box-sizing: border-box; }
-body { margin: 0; background: #f4f3ef; color: #202c33; font-family: Arial, Helvetica, sans-serif; }
-.paper { max-width: 1120px; margin: 34px auto; padding: 52px 68px 64px; background: #fff; }
-.eyebrow { margin: 0 0 15px; color: #53636b; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
-h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
+body { margin: 0; background: #fff; color: #222; font-family: 'STIX Two Text', 'Times New Roman', serif; }
+.paper { max-width: 1120px; margin: 28px auto; padding: 48px 68px 64px; background: #fff; }
+.eyebrow { margin: 0 0 15px; color: #444; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+h1, h2 { font-family: inherit; font-weight: 400; }
 h1 { margin: 0 0 12px; font-size: 42px; letter-spacing: -.025em; }
 h2 { margin: 0 0 8px; font-size: 27px; }
-.subtitle { margin: 0 0 22px; color: #58666e; font-size: 16px; line-height: 1.5; }
-.metadata, .authors { margin: 5px 0; color: #57656b; font-size: 12px; line-height: 1.55; }
-.paper-header { padding-bottom: 27px; border-bottom: 1px solid #c9d0d0; }
-.summary { display: flex; gap: 42px; margin: 24px 0 30px; color: #26343a; font-size: 14px; }
-.summary strong { font-family: Georgia, 'Times New Roman', serif; font-size: 22px; font-weight: 400; margin-right: 7px; }
-.controls { padding: 22px 0 28px; border-top: 1px solid #dfe3e2; border-bottom: 1px solid #dfe3e2; }
+.subtitle { margin: 0 0 22px; color: #555; font-size: 16px; line-height: 1.5; }
+.metadata, .authors { margin: 5px 0; color: #555; font-size: 12px; line-height: 1.55; }
+.paper-header { padding-bottom: 27px; border-bottom: 1px solid #999; }
+.summary { display: flex; gap: 42px; margin: 24px 0 30px; color: #222; font-size: 14px; }
+.summary strong { font-family: inherit; font-size: 22px; font-weight: 400; margin-right: 7px; }
+.controls { padding: 22px 0 28px; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; }
 .controls-title { margin: 0 0 7px; font-size: 14px; font-weight: 700; }
-.controls-note { margin: 0 0 18px; color: #66747a; font-size: 12px; }
+.controls-note { margin: 0 0 18px; color: #555; font-size: 12px; }
 .controls-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 24px; align-items: start; }
-.control-label { display: block; margin-bottom: 10px; color: #506068; font-size: 12px; font-weight: 700; }
-.figure-section { margin: 48px 0 0; border-top: 1px solid #c9d0d0; padding-top: 19px; }
+.control-label { display: block; margin-bottom: 10px; color: #444; font-size: 12px; font-weight: 700; }
+.Select-control, .Select-menu-outer, .Select-placeholder, .Select-value-label { font-family: inherit; color: #222; }
+.Select-control { border: 1px solid #999; border-radius: 0; }
+.rc-slider-track, .rc-slider-handle { background: #444; border-color: #444; }
+.figure-section { margin: 48px 0 0; border-top: 1px solid #999; padding-top: 19px; }
 .figure-head { display: flex; gap: 22px; align-items: baseline; }
-.figure-number { color: #0c6d6a; font-family: Georgia, 'Times New Roman', serif; font-size: 22px; }
-.figure-caption { margin: 0 0 16px 42px; color: #5d6b72; font-size: 13px; line-height: 1.45; }
+.figure-number { color: #222; font-family: inherit; font-size: 22px; }
+.figure-caption { margin: 0 0 16px 42px; color: #555; font-size: 13px; line-height: 1.45; }
 .graph { width: 100%; }
-.paper-footer { margin-top: 54px; border-top: 1px solid #c9d0d0; padding-top: 19px; color: #66747a; font-size: 12px; line-height: 1.7; }
-.paper-footer a { color: #235d65; text-decoration: underline; text-underline-offset: 3px; margin-right: 18px; }
+.paper-footer { margin-top: 54px; border-top: 1px solid #999; padding-top: 19px; color: #555; font-size: 12px; line-height: 1.7; }
+.paper-footer a { color: #222; text-decoration: underline; text-underline-offset: 3px; margin-right: 18px; }
 @media (max-width: 760px) {
   .paper { margin: 0; padding: 28px 20px 44px; }
   h1 { font-size: 34px; }
@@ -109,19 +116,35 @@ def paper_figure(fig, figure_key=None):
             rates = np.frombuffer(base64.b64decode(rates["bdata"]), dtype=rates["dtype"])
         labels = list(source.y)[:5]
         result = go.Figure(go.Bar(
-            x=list(values)[:5], y=labels, orientation="h", marker_color="#235d65",
+            x=list(values)[:5], y=labels, orientation="h", marker_color="#333333",
             customdata=list(rates)[:5] if rates is not None else None,
             hovertemplate="%{y}: %{x} reports<br>Fatal: %{customdata:.1f}%<extra></extra>"
             if rates is not None else "%{y}: %{x} reports<extra></extra>",
         ))
         result.update_layout(yaxis=dict(autorange="reversed"))
+    shades = ("#222222", "#777777", "#4a4a4a", "#999999", "#555555", "#bbbbbb")
+    for index, trace in enumerate(result.data):
+        shade = shades[index % len(shades)]
+        if trace.type in ("bar", "scattergeo"):
+            trace.marker.color = shade
+        elif trace.type in ("scatter", "scattergl"):
+            if figure_key != "fig_rules":
+                trace.marker.color = shade
+            trace.line.color = shade
+            if index % 2:
+                trace.line.dash = "dash"
+            if trace.fill:
+                trace.fillcolor = "rgba(110,110,110,0.14)"
     result.update_layout(
-        template="plotly_white", title=None, font=dict(family="Arial", size=13, color="#26343a"),
+        template="plotly_white", title=None,
+        font=dict(family="STIX Two Text, Times New Roman, serif", size=14, color="#222222"),
         paper_bgcolor="#ffffff", plot_bgcolor="#ffffff",
         margin=dict(l=60, r=25, t=25, b=55),
         legend=dict(font=dict(size=11)),
+        hoverlabel=dict(font=dict(family="STIX Two Text, Times New Roman, serif")),
+        coloraxis=dict(colorscale=[[0, "#dddddd"], [1, "#333333"]]),
     )
-    result.update_xaxes(showgrid=True, gridcolor="#e6e9e9", zeroline=False)
+    result.update_xaxes(showgrid=True, gridcolor="#e5e5e5", zeroline=False)
     result.update_yaxes(showgrid=False, zeroline=False)
     return result
 
@@ -138,7 +161,7 @@ def figure_section(number, title, fig, caption, graph_id=None, figure_key=None):
     ], className="figure-section")
 
 
-# Function for creating a live dashboard with compact filters and six figures
+# Function for creating a live dashboard with compact filters and eight figures
 # Input: figures_dict, kpis, optional cleaned incident and geocoded DataFrames
 # Output: configured Dash application
 def create_dash_app(figures_dict=None, kpis=None, clean_sharks=None, geo_df=None):
@@ -229,7 +252,7 @@ def create_dash_app(figures_dict=None, kpis=None, clean_sharks=None, geo_df=None
             country_counts = filtered["Country_clean"].value_counts().head(5).sort_values()
             countries_fig = px.bar(x=country_counts.values, y=country_counts.index,
                                    orientation="h", labels={"x": "Reports", "y": "Country"})
-            countries_fig.update_traces(marker_color="#235d65")
+            countries_fig.update_traces(marker_color="#333333")
 
             if geo_df is None:
                 map_fig = figures_dict.get("fig_map", go.Figure())
@@ -252,9 +275,9 @@ def create_dash_app(figures_dict=None, kpis=None, clean_sharks=None, geo_df=None
                         points, lat="latitude", lon="longitude", size="Reports", size_max=20,
                         hover_name="Area_clean", projection="natural earth",
                     )
-                    map_fig.update_traces(marker_color="#235d65", marker_opacity=0.72)
-                    map_fig.update_geos(showland=True, landcolor="#ecefeb",
-                                        showcoastlines=True, coastlinecolor="#adb9bb")
+                    map_fig.update_traces(marker_color="#333333", marker_opacity=0.72)
+                    map_fig.update_geos(showland=True, landcolor="#f1f1f1",
+                                        showcoastlines=True, coastlinecolor="#bbbbbb")
             return paper_figure(countries_fig), paper_figure(map_fig)
 
     return app
@@ -279,7 +302,7 @@ def offline_world_basemap_url():
     return "data:application/json;base64," + base64.b64encode(topojson).decode("ascii") + "#"
 
 
-# Function for exporting the six essential figures as a self-contained HTML report
+# Function for exporting eight selected figures as a self-contained HTML report
 # Input: figures dictionary, KPI dictionary, output path
 # Output: written output path
 def export_dashboard_html(figures_dict, kpis, output_path):

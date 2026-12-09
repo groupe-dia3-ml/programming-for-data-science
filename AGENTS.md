@@ -6,7 +6,7 @@ This repository contains the final shark-incident KDD project and its DVLC deliv
 
 - Set up the environment using `REQUIREMENTS.md`.
 - Run `rendu/notebook.ipynb` from top to bottom before updating any derived figure or claim.
-- Rebuild the slide PDF with `python projet/slides/build_slides.py`, then inspect all pages and check links with `pdfinfo -url rendu/slides.pdf`.
+- Rebuild the saved notebook figures with `python projet/slides/build_figures.py`, then the slide PDF with `python projet/slides/build_slides.py`. Inspect all pages and check links with `pdfinfo -url rendu/slides.pdf`.
 - There is no automated test suite. Check the notebook outputs and the dashboard HTML before submission.
 
 ## Conventions and pitfalls

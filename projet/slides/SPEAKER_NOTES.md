@@ -1,16 +1,14 @@
 # Five-minute presentation notes
 
-The slide deck is a visual aid. It does not assign a speaker to each page. All six team members should be ready for the lecturer-selected notebook demo and questions.
+The eight slides contain no speaker labels. The following oral order gives all six members a result to explain; the lecturer may still select any member for the notebook demo and questions.
 
-| Slide | Time | Main point |
-| --- | ---: | --- |
-| 1. Topic | 0:20 | We analyse reported shark incidents from 1960 to 2018 using the Global Shark Attack File, with World Bank tourism arrivals as an external dataset. |
-| 2. Data | 0:35 | Removing blank records and restricting to usable modern reports leaves 4,033 incidents. The cleaned table records when, where and what happened. |
-| 3. Grouping and Apriori | 0:45 | The US has 1,756 reports, well ahead of Australia and South Africa. An association rule links other-country unprovoked reports to fatal outcomes (lift 2.96). This may indicate reporting differences; the rule does not establish a cause. |
-| 4. Time | 0:40 | The US monthly share peaks in August; Australia and South Africa peak in January. The 2022 Prophet forecast is about 118 reports, with a wide 95% interval of 75–165. |
-| 5. Space | 0:45 | Area-level locations cover 76% of incidents. K-Means groups geocoded reports into six regions; OPTICS identifies denser local hotspots. |
-| 6. Tourism | 0:45 | Per million international arrivals, the country ranking changes. The pooled country-year correlation is 0.384. Arrivals are an imperfect exposure proxy because reported incidents include residents. |
-| 7. Dashboard | 0:30 | Show the figure report and, if requested, filter by year, country or activity in the live app. The offline HTML contains six essential interactive figures. |
-| 8. Conclusion | 0:40 | Recap concentration, opposite seasonal peaks and the importance of the denominator. Mention uneven reporting, approximate locations and missing beach-hour exposure. Transition to the notebook demo and Q&A. |
+| Person | Slides | Time | Point to explain |
+| --- | --- | ---: | --- |
+| Maxime | 1–2 | 0:45 | Introduce the study and explain why 25,723 raw CSV rows become 4,033 usable incident reports. The annual line is a report count, not a risk curve. |
+| Baptiste | 3–4 | 1:15 | Compare the main countries and activities, then explain support, confidence and lift using the highlighted Apriori rule. State that association is not causation. |
+| Romain | 5 | 0:55 | Compare northern and southern seasonal peaks, then read the Prophet forecast and its wide 95% interval. |
+| Louis | 6 | 0:45 | Explain area-level geocoding, the six K-Means regions and why OPTICS is useful for local density. |
+| Fabien | 7 | 0:45 | Explain the reports-per-arrivals denominator and the pooled correlation. International arrivals are not a direct measure of shark exposure. |
+| Rayan | 8 | 0:35 | Summarize the descriptive findings, state the main limits and transition to the notebook and dashboard demo. |
 
-**Total: 5:00**, followed by the notebook demo and Q&A as described in the project statement.
+**Total: 5:00.** The notebook demo and Q&A follow the presentation.

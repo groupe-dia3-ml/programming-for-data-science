@@ -2,208 +2,171 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Global Shark Attack Reports</title>
+  <title>Reported Shark Incidents · ESILV</title>
   <style>
     @page { size: 1280px 720px; margin: 0; }
     * { box-sizing: border-box; }
-    html, body { margin: 0; background: #fff; color: #172b3a; font-family: Arial, Helvetica, sans-serif; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-    .slide { width: 1280px; height: 720px; padding: 58px 72px 64px; position: relative; page-break-after: always; break-after: page; overflow: hidden; background: #fff; }
+    html, body { margin: 0; background: white; color: #222; font-family: "STIX Two Text", "Times New Roman", serif; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; background: white; padding: 48px 68px 64px; page-break-after: always; break-after: page; }
     .slide:last-child { page-break-after: auto; break-after: auto; }
-    .kicker { color: #08736e; font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 14px; }
-    h1 { font-size: 69px; line-height: 1.06; letter-spacing: -.035em; margin: 0; max-width: 930px; }
-    h2 { font-size: 48px; line-height: 1.11; letter-spacing: -.025em; margin: 0 0 16px; }
-    .deck { font-size: 24px; color: #50616a; line-height: 1.35; margin: 0; }
-    .content { margin-top: 40px; }
-    .footer { position: absolute; left: 72px; right: 72px; bottom: 30px; border-top: 1px solid #d5dddd; padding-top: 13px; display: flex; justify-content: space-between; align-items: center; color: #69777d; font-size: 14px; }
-    .footer a, a { color: #08736e; text-decoration: none; }
-    .page { letter-spacing: .12em; font-weight: 700; color: #173341; }
-    .rule { width: 72px; height: 5px; background: #08736e; margin: 30px 0; }
-    .line { height: 1px; background: #d5dddd; margin: 26px 0; }
-    .muted { color: #65757c; }
-    .large { font-size: 28px; line-height: 1.3; }
-    .small { font-size: 17px; line-height: 1.4; }
-    .row { display: flex; gap: 48px; align-items: stretch; }
+    .section { margin: 0 0 12px; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: 70px; line-height: 1.06; font-weight: 400; }
+    h2 { margin: 0; font-size: 43px; line-height: 1.13; font-weight: 400; }
+    .lead { margin: 15px 0 0; color: #555; font-size: 24px; line-height: 1.3; }
+    .columns { display: flex; gap: 34px; align-items: flex-start; margin-top: 37px; }
     .col { flex: 1; min-width: 0; }
-    .label { font-size: 15px; color: #607078; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
-    .number { color: #08736e; font-size: 90px; font-weight: 700; line-height: 1; letter-spacing: -.06em; }
-    .number.medium { font-size: 72px; }
-    .caption { font-size: 20px; color: #50616a; line-height: 1.35; }
-    .block { background: #f3f6f5; padding: 26px 30px; border-radius: 2px; }
-    .block h3 { font-size: 25px; margin: 0 0 10px; }
-    .block p { margin: 0; }
-    .bar-row { margin: 0 0 25px; }
-    .bar-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 21px; margin-bottom: 8px; }
-    .bar-head strong { font-size: 22px; }
-    .track { height: 17px; background: #e8eded; }
-    .fill { height: 100%; background: #08736e; }
-    .fill.secondary { background: #82a6a1; }
-    .bar-note { font-size: 17px; color: #5f7077; margin-top: 10px; }
-    .statline { display: flex; gap: 32px; align-items: baseline; }
-    .statline strong { font-size: 48px; color: #08736e; }
-    .takeaway { font-size: 30px; line-height: 1.22; font-weight: 700; margin: 0; }
-    .eyebrow { color: #08736e; font-size: 17px; font-weight: 700; margin: 0 0 12px; }
-    .thinlist { list-style: none; padding: 0; margin: 0; }
-    .thinlist li { border-top: 1px solid #d5dddd; padding: 18px 0; font-size: 22px; line-height: 1.3; }
-    .thinlist li:first-child { border-top: 0; padding-top: 0; }
-    .thinlist strong { color: #08736e; }
-    .team { font-size: 19px; line-height: 1.8; max-width: 920px; }
-    .visual { width: 100%; display: block; object-fit: contain; }
-    .source-links { display: flex; gap: 26px; font-size: 17px; }
-    .source-links a { border-bottom: 1px solid #08736e; }
+    .chart { width: 100%; height: auto; object-fit: contain; display: block; }
+    .chart-frame { height: 380px; display: flex; align-items: center; justify-content: center; }
+    .chart-frame img { max-width: 100%; max-height: 100%; }
+    .caption { margin-top: 10px; font-size: 16px; line-height: 1.33; color: #4b4b4b; }
+    .small { font-size: 18px; line-height: 1.37; }
+    .large { font-size: 29px; line-height: 1.22; }
+    .key { font-size: 55px; line-height: 1; font-weight: 400; }
+    .rule { width: 100%; height: 1px; background: #aaa; margin: 24px 0; }
+    .note { border-left: 2px solid #444; padding-left: 17px; color: #444; font-size: 18px; line-height: 1.36; }
+    .footer { position: absolute; left: 68px; right: 68px; bottom: 29px; border-top: 1px solid #aaa; padding-top: 10px; display: flex; justify-content: space-between; font-size: 14px; color: #555; }
+    .footer a { color: #333; text-decoration: underline; text-underline-offset: 3px; }
+    .page { letter-spacing: .07em; }
+    .two-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; margin-top: 35px; }
+    .two-charts .chart-frame { height: 355px; }
   </style>
 </head>
 <body>
   <section class="slide">
-    <p class="kicker">ESILV · Programming in Data Science</p>
-    <div style="margin-top: 82px">
-      <h1>Global shark<br>attack reports</h1>
-      <div class="rule"></div>
-      <p class="deck" style="font-size: 31px; max-width: 800px">Patterns in time, place and activity<br>from 1960 to 2018</p>
+    <p class="section">ESILV · Programming in Data Science</p>
+    <div style="margin-top: 105px">
+      <h1>Reported Shark<br>Incidents</h1>
+      <p class="lead" style="font-size: 31px">A descriptive study of patterns in time, activity and place<br>Global Shark Attack File, 1960–2018</p>
     </div>
-    <div style="position: absolute; left: 72px; bottom: 104px">
-      <p class="label" style="margin: 0 0 9px">Project team</p>
-      <div class="team">Maxime Laurent · Louis Le Forestier · Baptiste Noailhac<br>Romain Thepaut · Fabien Ramel · Rayan Iguercha</div>
+    <div style="position: absolute; left: 68px; bottom: 113px; font-size: 20px; line-height: 1.6">
+      Maxime Laurent · Louis Le Forestier · Baptiste Noailhac<br>
+      Romain Thepaut · Fabien Ramel · Rayan Iguercha
     </div>
-    <div class="footer"><span>Global Shark Attack File + World Bank tourism arrivals</span><span class="page">01 / 08</span></div>
+    <div class="footer"><span><a href="https://www.kaggle.com/datasets/mexwell/global-shark-attack">GSAF</a> · <a href="https://data.worldbank.org/indicator/ST.INT.ARVL">World Bank tourism arrivals</a></span><span class="page">1 / 8</span></div>
   </section>
 
   <section class="slide">
-    <p class="kicker">Data</p>
-    <h2>One clean incident table</h2>
-    <p class="deck">A consistent view of reported incidents, 1960–2018.</p>
-    <div class="content row" style="align-items: center; margin-top: 70px">
-      <div class="col" style="flex: 1.15">
-        <div class="number">4,033</div>
-        <p class="large" style="margin: 13px 0 0">incidents after removing blank records, invalid dates and older reports</p>
+    <p class="section">1 · Data and scope</p>
+    <h2>4,033 usable reports from 1960–2018</h2>
+    <div class="columns">
+      <div class="col" style="flex: 1.5">
+        <div class="chart-frame"><img class="chart" src="assets/generated/annual_reports.png" alt="Annual reported incidents from 1960 to 2017"></div>
+        <p class="caption">Figure 1. Annual counts for complete years, 1960–2017. More reports do not by themselves imply more risk.</p>
       </div>
-      <div class="col" style="border-left: 1px solid #d5dddd; padding-left: 46px">
-        <p class="label">Fields used throughout</p>
-        <ul class="thinlist" style="margin-top: 20px">
-          <li>When · date and season</li>
-          <li>Where · country and coastal area</li>
-          <li>What · activity and outcome</li>
-        </ul>
+      <div class="col" style="flex: .7; padding-top: 46px">
+        <div class="key">25,723</div><p class="small" style="margin: 6px 0 25px">rows in the raw CSV, including many blank records</p>
+        <div class="rule"></div>
+        <div class="key">4,033</div><p class="small" style="margin: 6px 0 0">dated incidents retained after cleaning and time filtering</p>
       </div>
     </div>
-    <div class="footer"><span><a href="https://www.kaggle.com/datasets/mexwell/global-shark-attack">Source: Global Shark Attack File</a></span><span class="page">02 / 08</span></div>
+    <div class="footer"><span><a href="https://www.kaggle.com/datasets/mexwell/global-shark-attack">Data: Global Shark Attack File</a> · calculations: executed notebook</span><span class="page">2 / 8</span></div>
   </section>
 
   <section class="slide">
-    <p class="kicker">Queries 1 & 2 · Grouping and associations</p>
-    <h2>Reports are unevenly distributed</h2>
-    <div class="content row" style="gap: 60px; margin-top: 52px">
+    <p class="section">2 · Grouping</p>
+    <h2>Reports concentrate in a few countries and activities</h2>
+    <div class="two-charts">
+      <div>
+        <div class="chart-frame"><img class="chart" src="assets/generated/country_counts.png" alt="Top five countries by reported incidents"></div>
+        <p class="caption">Figure 2. Countries with the most reported incidents.</p>
+      </div>
+      <div>
+        <div class="chart-frame"><img class="chart" src="assets/generated/activity_counts.png" alt="Top five recorded activities"></div>
+        <p class="caption">Figure 3. Activities recorded at the time of the incident.</p>
+      </div>
+    </div>
+    <p class="note" style="margin-top: 19px">These are counts of reports, not exposure-adjusted rates.</p>
+    <div class="footer"><span>Global Shark Attack File · query 1</span><span class="page">3 / 8</span></div>
+  </section>
+
+  <section class="slide">
+    <p class="section">3 · Association rules</p>
+    <h2>Frequent patterns describe co-occurrence</h2>
+    <div class="columns">
+      <div class="col" style="flex: 1.35">
+        <div class="chart-frame"><img class="chart" src="assets/generated/apriori_rules.png" alt="Apriori rules by support and confidence"></div>
+        <p class="caption">Figure 4. The 2,262 rules above the selected support and lift thresholds.</p>
+      </div>
+      <div class="col" style="flex: .75; padding-top: 52px">
+        <p class="small">Other country + unprovoked<br>→ fatal outcome</p>
+        <div class="rule"></div>
+        <p class="large" style="margin: 0">Lift <strong>2.96</strong></p>
+        <p class="small" style="margin-top: 16px">Support 4.6% · confidence 33.8%</p>
+        <p class="note" style="margin-top: 27px">This association does not establish a cause.</p>
+      </div>
+    </div>
+    <div class="footer"><span>Global Shark Attack File · Apriori, minimum support 3%</span><span class="page">4 / 8</span></div>
+  </section>
+
+  <section class="slide">
+    <p class="section">4 · Time and forecast</p>
+    <h2>Local seasons differ; forecasts remain uncertain</h2>
+    <div class="two-charts">
+      <div>
+        <div class="chart-frame"><img class="chart" src="assets/generated/seasonality.png" alt="Monthly share of reports in northern and southern countries"></div>
+        <p class="caption">Figure 5. US reports peak in August; Australia and South Africa peak in January.</p>
+      </div>
+      <div>
+        <div class="chart-frame"><img class="chart" src="assets/generated/forecast.png" alt="Observed annual reports and Prophet forecast with 95 percent interval"></div>
+        <p class="caption">Figure 6. Prophet projects about 118 reports in 2022; the 95% interval is 75–165.</p>
+      </div>
+    </div>
+    <div class="footer"><span>Global Shark Attack File · query 3</span><span class="page">5 / 8</span></div>
+  </section>
+
+  <section class="slide">
+    <p class="section">5 · Spatial analysis</p>
+    <h2>Geocoded reports cluster along coastlines</h2>
+    <div class="columns" style="gap: 23px">
+      <div class="col" style="flex: 1.75">
+        <div class="chart-frame" style="height: 415px"><img class="chart" src="assets/generated/coastal_clusters.png" alt="Monochrome map of geocoded coastal incidents"></div>
+        <p class="caption">Figure 7. Grayscale tones indicate six K-Means regions; marker size indicates report counts.</p>
+      </div>
+      <div class="col" style="flex: .62; padding-top: 78px">
+        <p class="key" style="margin: 0">76%</p>
+        <p class="small" style="margin-top: 7px">area-level geocoding coverage</p>
+        <div class="rule"></div>
+        <p class="small">K-Means groups the mapped reports into six regions.</p>
+        <p class="small">OPTICS separately identifies dense local hotspots.</p>
+      </div>
+    </div>
+    <div class="footer"><span>Global Shark Attack File · K-Means and OPTICS</span><span class="page">6 / 8</span></div>
+  </section>
+
+  <section class="slide">
+    <p class="section">6 · Tourism comparison</p>
+    <h2>The denominator changes the country ranking</h2>
+    <div class="columns">
+      <div class="col" style="flex: 1.38">
+        <div class="chart-frame"><img class="chart" src="assets/generated/tourism_rates.png" alt="Reported incidents per million international arrivals"></div>
+        <p class="caption">Figure 8. Selected countries: reports per million international arrivals, 1995–2017.</p>
+      </div>
+      <div class="col" style="flex: .72; padding-top: 45px">
+        <p class="key" style="margin: 0">0.384</p>
+        <p class="small" style="margin-top: 9px">Pearson correlation across matched country-years</p>
+        <div class="rule"></div>
+        <p class="note">Arrivals are an imperfect proxy for exposure; incidents include residents.</p>
+      </div>
+    </div>
+    <div class="footer"><span><a href="https://data.worldbank.org/indicator/ST.INT.ARVL">World Bank ST.INT.ARVL</a> · Global Shark Attack File</span><span class="page">7 / 8</span></div>
+  </section>
+
+  <section class="slide">
+    <p class="section">Conclusion and demonstration</p>
+    <h2>A descriptive picture, with clear limits</h2>
+    <div class="columns" style="margin-top: 44px">
       <div class="col" style="flex: 1.25">
-        <p class="label" style="margin: 0 0 24px">Reported incidents by country</p>
-        <div class="bar-row"><div class="bar-head"><span>United States</span><strong>1,756</strong></div><div class="track"><div class="fill" style="width: 100%"></div></div></div>
-        <div class="bar-row"><div class="bar-head"><span>Australia</span><strong>704</strong></div><div class="track"><div class="fill secondary" style="width: 40.1%"></div></div></div>
-        <div class="bar-row"><div class="bar-head"><span>South Africa</span><strong>432</strong></div><div class="track"><div class="fill secondary" style="width: 24.6%"></div></div></div>
-        <div class="bar-row"><div class="bar-head"><span>Brazil</span><strong>103</strong></div><div class="track"><div class="fill secondary" style="width: 5.9%"></div></div></div>
+        <div class="chart-frame" style="height: 340px"><img class="chart" src="assets/dashboard-preview.png" alt="Research-style interactive figure report"></div>
+        <p class="caption">Interactive Dash view and offline HTML report: eight figures covering all four queries and tourism.</p>
       </div>
-      <div class="col" style="padding-top: 4px">
-        <p class="label">Apriori association</p>
-        <p style="font-size: 27px; font-weight: 700; line-height: 1.25; margin: 23px 0">Other country + unprovoked<br>→ fatal outcome</p>
-        <div class="statline"><strong>2.96</strong><span class="caption">lift relative to the overall fatality rate</span></div>
-        <div class="line"></div>
-        <p class="small muted">This pattern may reflect reporting differences. The rule does not establish a cause.</p>
+      <div class="col" style="flex: .8; padding-top: 15px">
+        <p class="large" style="margin: 0 0 28px">Reports vary by country, season and activity.</p>
+        <p class="small">Reporting coverage and time spent in the water are unknown. Tourism arrivals do not measure individual risk.</p>
+        <div class="rule"></div>
+        <p class="small">Next: notebook and dashboard demonstration.</p>
       </div>
     </div>
-    <div class="footer"><span>Descriptive counts and Apriori rules · executed notebook</span><span class="page">03 / 08</span></div>
-  </section>
-
-  <section class="slide">
-    <p class="kicker">Query 3 · Time and forecast</p>
-    <h2>Peaks follow local summer</h2>
-    <div class="content row" style="gap: 32px; margin-top: 72px">
-      <div class="col block">
-        <p class="label">United States</p>
-        <div class="number medium" style="margin: 20px 0 8px">August</div>
-        <p class="caption">14.51% of annual reports</p>
-      </div>
-      <div class="col block">
-        <p class="label">Australia + South Africa</p>
-        <div class="number medium" style="margin: 20px 0 8px">January</div>
-        <p class="caption">15.80% of annual reports</p>
-      </div>
-    </div>
-    <div class="line" style="margin-top: 38px"></div>
-    <div class="row" style="align-items: baseline; gap: 30px">
-      <p class="takeaway" style="flex: 1.2">Opposite seasonal patterns</p>
-      <p class="caption" style="flex: 1.3; margin: 0">Prophet projects about <strong>118 annual reports</strong> in 2022, with a wide 95% interval of <strong>75–165</strong>.</p>
-    </div>
-    <div class="footer"><span>Monthly shares and Prophet forecast · executed notebook</span><span class="page">04 / 08</span></div>
-  </section>
-
-  <section class="slide">
-    <p class="kicker">Query 4 · Spatial clustering</p>
-    <h2>Coastal reports form regional clusters</h2>
-    <div class="content row" style="gap: 48px; margin-top: 40px; align-items: center">
-      <div class="col" style="flex: 1.55">
-        <img class="visual" src="assets/coastal-clusters.png" alt="Map of geocoded coastal incidents and K-Means clusters" style="height: 388px">
-      </div>
-      <div class="col" style="flex: .95">
-        <p class="label">K-Means · 6 regions</p>
-        <ul class="thinlist" style="margin-top: 22px">
-          <li><strong>1,294</strong> US Atlantic and Caribbean</li>
-          <li><strong>760</strong> Australia and SW Pacific</li>
-          <li><strong>434</strong> Southern Africa and Indian Ocean</li>
-        </ul>
-        <p class="small muted" style="margin-top: 26px">76% of incidents have an area-level location. OPTICS highlights denser local hotspots.</p>
-      </div>
-    </div>
-    <div class="footer"><span>Area-level geocoding · K-Means and OPTICS</span><span class="page">05 / 08</span></div>
-  </section>
-
-  <section class="slide">
-    <p class="kicker">Bonus · World Bank tourism data</p>
-    <h2>The denominator changes the ranking</h2>
-    <p class="deck">Reported incidents per 1 million international arrivals, 1995–2017.</p>
-    <div class="content row" style="gap: 60px; margin-top: 52px">
-      <div class="col" style="flex: 1.25">
-        <div class="bar-row"><div class="bar-head"><span>New Caledonia</span><strong>12.09</strong></div><div class="track"><div class="fill" style="width: 100%"></div></div></div>
-        <div class="bar-row"><div class="bar-head"><span>Australia</span><strong>3.19</strong></div><div class="track"><div class="fill secondary" style="width: 26.4%"></div></div></div>
-        <div class="bar-row"><div class="bar-head"><span>United States</span><strong>0.41</strong></div><div class="track"><div class="fill secondary" style="width: 3.4%"></div></div></div>
-      </div>
-      <div class="col block" style="align-self: start">
-        <p class="label">Country-year panel</p>
-        <div class="number medium" style="margin: 18px 0 8px">0.384</div>
-        <p class="caption" style="margin: 0">Pearson correlation between arrivals and reported incidents</p>
-        <div class="line"></div>
-        <p class="small muted">Association, not a causal estimate. Arrivals are an imperfect proxy for exposure: incidents include residents.</p>
-      </div>
-    </div>
-    <div class="footer"><span><a href="https://data.worldbank.org/indicator/ST.INT.ARVL">Source: World Bank, ST.INT.ARVL</a></span><span class="page">06 / 08</span></div>
-  </section>
-
-  <section class="slide">
-    <p class="kicker">Interactive output</p>
-    <h2>A dashboard for exploring the results</h2>
-    <div class="content row" style="gap: 45px; margin-top: 30px; align-items: center">
-      <div class="col" style="flex: 1.6">
-        <img class="visual" src="assets/dashboard-preview.png" alt="Dashboard preview" style="height: 420px; object-position: top">
-      </div>
-      <div class="col" style="flex: .75">
-        <p class="number medium">6</p>
-        <p class="caption" style="margin: 4px 0 38px">essential figures</p>
-        <p class="large" style="margin: 0">Explore the live view<br>by year, country and activity.</p>
-        <p class="small muted" style="margin-top: 30px">Offline figure report: rendu/dashboard.html</p>
-      </div>
-    </div>
-    <div class="footer"><span>Plotly Dash prototype · rendu/dashboard.html</span><span class="page">07 / 08</span></div>
-  </section>
-
-  <section class="slide">
-    <p class="kicker">Conclusion</p>
-    <h2>Three findings to take away</h2>
-    <div class="content" style="margin-top: 48px; max-width: 1040px">
-      <ul class="thinlist">
-        <li><strong>01</strong> · Reports are concentrated in a few countries.</li>
-        <li><strong>02</strong> · Monthly peaks differ between hemispheres.</li>
-        <li><strong>03</strong> · Tourism arrivals change the country comparison, but do not measure individual risk.</li>
-      </ul>
-      <div class="line" style="margin-top: 37px"></div>
-      <p class="caption" style="margin: 0">Limits: uneven reporting, approximate coastal locations and no direct measure of time spent in the water.</p>
-    </div>
-    <div class="footer"><span class="source-links"><a href="https://www.kaggle.com/datasets/mexwell/global-shark-attack">GSAF dataset</a><a href="https://data.worldbank.org/indicator/ST.INT.ARVL">World Bank data</a><a href="https://github.com/groupe-dia3-ml/programming-for-data-science">Project repository</a></span><span class="page">08 / 08</span></div>
+    <div class="footer"><span><a href="https://github.com/groupe-dia3-ml/programming-for-data-science">Project repository</a> · <a href="https://www.kaggle.com/datasets/mexwell/global-shark-attack">GSAF</a> · <a href="https://data.worldbank.org/indicator/ST.INT.ARVL">World Bank</a></span><span class="page">8 / 8</span></div>
   </section>
 </body>
 </html>
