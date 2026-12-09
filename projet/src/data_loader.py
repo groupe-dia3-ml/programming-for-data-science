@@ -12,7 +12,10 @@ import numpy as np
 
 
 # Official / public direct download URLs for cross-platform automatic fallback (Windows, macOS, Linux)
-SHARK_FALLBACK_URL = "https://raw.githubusercontent.com/SmilodonCub/DATA607/master/attacks.csv"
+SHARK_FALLBACK_URL = (
+    "https://raw.githubusercontent.com/SmilodonCub/DATA607/"
+    "1585bca84188c102760741f96af742e4240ad27b/attacks.csv"
+)
 TOURISM_FALLBACK_URL = "https://api.worldbank.org/v2/en/indicator/ST.INT.ARVL?downloadformat=csv"
 
 
@@ -351,7 +354,10 @@ def clean_shark_data(df):
     else:
         cleaned["Sex_clean"] = "Unknown"
     cleaned["Age_clean"] = pd.to_numeric(cleaned["Age"], errors="coerce") if "Age" in cleaned.columns else np.nan
-    cleaned["Type"] = cleaned["Type"].fillna("Unprovoked").astype(str).str.strip().str.title()
+    cleaned["Type"] = (
+        cleaned["Type"].fillna("Unknown").astype(str).str.strip().str.title()
+        .replace({"": "Unknown"})
+    )
 
     return cleaned.reset_index(drop=True)
 
@@ -385,8 +391,10 @@ def clean_and_merge_tourism(shark_df, tourism_df, last_complete_year=2017):
             fatal_attacks=("Fatal_clean", lambda outcomes: outcomes.eq("Y").sum()),
         )
     )
-    eligible_countries = tourism[keys].merge(incident_counts[keys], on=keys)["Country_clean"]
-    panel = tourism.loc[tourism["Country_clean"].isin(eligible_countries)].merge(
+    # Keep every tourism year for countries with a report anywhere in the source snapshot.
+    # This includes years with zero reports in the analysis window.
+    countries_with_reports = shark_df["Country_clean"].unique()
+    panel = tourism.loc[tourism["Country_clean"].isin(countries_with_reports)].merge(
         incident_counts, on=keys, how="left", validate="one_to_one"
     )
     counts = ["annual_attacks", "fatal_attacks"]
