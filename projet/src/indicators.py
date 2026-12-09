@@ -527,8 +527,9 @@ def geocode_coastal_areas(shark_df, cache_path=None, force_refresh=False):
 # Input: cluster_subset (pd.DataFrame) subset of incidents belonging to one cluster
 # Output: human-readable geographic basin name (str)
 def label_spatial_cluster(cluster_subset):
-    mean_lat = float(cluster_subset["latitude"].mean())
-    mean_lon = float(cluster_subset["longitude"].mean())
+    mean_lat, mean_lon = spherical_centroid(
+        cluster_subset[["latitude", "longitude"]].to_numpy()
+    )
     top_countries = cluster_subset["Country_clean"].value_counts().head(2).index.tolist()
     top_str = " / ".join(top_countries)
 
@@ -554,6 +555,15 @@ def unit_sphere_coordinates(latitude_longitude):
         np.cos(latitude) * np.sin(longitude),
         np.sin(latitude),
     ))
+
+
+def spherical_centroid(latitude_longitude):
+    """Return the mean latitude and longitude without a dateline discontinuity."""
+    x, y, z = unit_sphere_coordinates(latitude_longitude).mean(axis=0)
+    return (
+        np.degrees(np.arctan2(z, np.hypot(x, y))),
+        np.degrees(np.arctan2(y, x)),
+    )
 
 
 # Function for running GeoPandas spatial join and K-Means / OPTICS spatial clustering (Lab 8 pattern)
@@ -618,12 +628,18 @@ def query_spatial_clustering(shark_df, geo_df, shp_path=None, n_clusters=6):
         Total_Incidents=("Case Number", "count"),
         Fatal_Count=("Fatal_clean", lambda s: (s == "Y").sum()),
         Non_Fatal_Count=("Fatal_clean", lambda s: (s == "N").sum()),
-        Mean_Lat=("latitude", "mean"),
-        Mean_Lon=("longitude", "mean"),
         Dominant_Activity=("Activity_group", lambda s: s.mode().iloc[0] if len(s.mode()) > 0 else "Unknown"),
     ).reset_index()
     cluster_summary["Fatality_Rate_Pct"] = _known_outcome_rate(
         cluster_summary["Fatal_Count"], cluster_summary["Non_Fatal_Count"]
+    )
+    centroids = {
+        name: spherical_centroid(group[["latitude", "longitude"]].to_numpy())
+        for name, group in gdf.groupby("Cluster_Name")
+    }
+    cluster_summary[["Mean_Lat", "Mean_Lon"]] = pd.DataFrame(
+        [centroids[name] for name in cluster_summary["Cluster_Name"]],
+        index=cluster_summary.index,
     )
     cluster_summary["Mean_Lat"] = cluster_summary["Mean_Lat"].round(2)
     cluster_summary["Mean_Lon"] = cluster_summary["Mean_Lon"].round(2)

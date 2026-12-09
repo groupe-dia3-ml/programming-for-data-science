@@ -68,11 +68,16 @@ class AnalysisTests(unittest.TestCase):
         ])
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            clustered = indicators.query_spatial_clustering(
+            result = indicators.query_spatial_clustering(
                 reports, geocoded, n_clusters=2
-            )["geo_df"].set_index("Area_clean")
+            )
+        clustered = result["geo_df"].set_index("Area_clean")
         self.assertEqual(clustered.loc["East", "kmeans_cluster"],
                          clustered.loc["West", "kmeans_cluster"])
+        fiji_cluster = clustered.loc["East", "Cluster_Name"]
+        self.assertEqual(fiji_cluster, "Australia & South-West Pacific (Fiji)")
+        summary = result["cluster_summary"].set_index("Cluster_Name")
+        self.assertAlmostEqual(abs(summary.loc[fiji_cluster, "Mean_Lon"]), 180, delta=2)
 
 
 if __name__ == "__main__":
