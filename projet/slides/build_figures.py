@@ -170,6 +170,27 @@ def draw_tourism(comparison):
                     decimals=2, color=TEAL)
 
 
+def draw_activity_outcomes(activities):
+    trace = activities["data"][0]
+    counts = dict(zip(trace["x"], values(trace["y"])))
+    rates = dict(zip(trace["x"], values(trace["marker"]["color"])))
+    labels = sorted((name for name in rates if name != "Other"),
+                    key=lambda name: rates[name], reverse=True)
+    fig, ax = plt.subplots(figsize=(7.1, 3.65))
+    positions = np.arange(len(labels))
+    for position, name in zip(positions, labels):
+        rate = rates[name]
+        ax.hlines(position, 0, rate, color="#c8d6e0", linewidth=1)
+        ax.scatter(rate, position, s=68,
+                   color=RUST if name == "Swimming" else BLUE, zorder=3)
+        ax.text(rate + 0.6, position, f"{rate:.2f}%", va="center", fontsize=10)
+    ax.set_yticks(positions, [f"{name} (n={counts[name]:,})" for name in labels])
+    ax.invert_yaxis()
+    ax.set_xlim(0, 27)
+    simple_axis(ax, "Recorded-fatal share of reports (%)")
+    save("activity_outcomes.png", fig)
+
+
 def main():
     notebook = json.loads((ROOT / "rendu/notebook.ipynb").read_text())
     outputs = [
@@ -192,7 +213,8 @@ def main():
     draw_forecast(figures["forecast"])
     draw_map(figures["map"])
     draw_tourism(figures["comparison"])
-    print(f"Wrote eight figures to {OUTPUT}")
+    draw_activity_outcomes(figures["activities"])
+    print(f"Wrote nine figures to {OUTPUT}")
 
 
 if __name__ == "__main__":

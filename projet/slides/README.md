@@ -2,7 +2,7 @@
 
 [`rendu/slides.pdf`](../../rendu/slides.pdf) is an eight-page English presentation for the five-minute oral specified in the [project statement](https://learning.devinci.fr/mod/resource/view.php?id=333061). It uses one serif typeface, a restrained color palette in the plots, and short figure captions. Team names appear on the cover; no slide assigns a speaker.
 
-The figures are drawn from the twelve saved Plotly outputs in the executed notebook. Rebuild them and the PDF from the repository root:
+The nine slide figures are drawn from the twelve saved Plotly outputs in the executed notebook. Rebuild them and the PDF from the repository root:
 
 ```bash
 python projet/slides/build_figures.py
